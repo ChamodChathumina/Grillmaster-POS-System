@@ -499,7 +499,39 @@ function displayCustomerInfo() {
         </div>
     `;
 }
+// Open Payment Modal
 
+function openPaymentModal() {
+    if (cart.length === 0 || paymentProcessing) return;
+    const subtotal = calculateSubtotal();
+    const discount = calculateDiscount(subtotal);
+    payableAmount = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
+    document.getElementById("paymentTotal").textContent =
+        formatCurrency(payableAmount);
+    document.getElementById("cashReceived").value = "";
+    selectPaymentMethod("cash");
+    const paymentModal = bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("paymentModal")
+    );
+    paymentModal.show();
+}
+// Select Payment Method
+
+function selectPaymentMethod(method) {
+    selectedPaymentMethod = method;
+    const paymentMethods = document.querySelectorAll(".payment-method");
+    const cashSection = document.getElementById("cashPaymentSection");
+    const cardSection = document.getElementById("cardPaymentSection");
+    paymentMethods.forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.method === method
+        );
+    });
+    cashSection.hidden = method !== "cash";
+    cardSection.hidden = method !== "card";
+    calculatePaymentBalance();
+}
 // Initialize POS Terminal
 
 document.addEventListener("DOMContentLoaded", function () {
