@@ -618,6 +618,21 @@ function setQuickCash(amount) {
 // Confirm Payment
 
 function confirmPayment() {
+    paymentProcessing = true;
+    confirmPaymentBtn.disabled = true;
+
+    // Save Order Before Reset
+
+    try {
+        saveCompletedOrder();
+    } catch (error) {
+        console.error("Unable to save order!", error);
+        alert("Order could not be saved. Please try again.");
+        paymentProcessing = false;
+        confirmPaymentBtn.disabled = false;
+        return;
+    }
+
     if (cart.length === 0 || paymentProcessing) return;
     const cashInput = document.getElementById("cashReceived");
     const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
@@ -636,10 +651,10 @@ function confirmPayment() {
     const cashReceived = Number(cashInput.value);
     if (selectedPaymentMethod === "cash" &&
         ((cashInput.value.trim() === "" && payableAmount > 0) ||
-         !cashInput.validity.valid ||
-         !Number.isFinite(cashReceived) ||
-         cashReceived < 0 ||
-         cashReceived < payableAmount)) {
+            !cashInput.validity.valid ||
+            !Number.isFinite(cashReceived) ||
+            cashReceived < 0 ||
+            cashReceived < payableAmount)) {
         alert("Enter a valid and sufficient cash amount!");
         return;
     }
