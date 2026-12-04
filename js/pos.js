@@ -501,7 +501,6 @@ function displayCustomerInfo() {
     `;
 }
 
-
 // Open Payment Modal
 
 function openPaymentModal() {
@@ -618,21 +617,6 @@ function setQuickCash(amount) {
 // Confirm Payment
 
 function confirmPayment() {
-    paymentProcessing = true;
-    confirmPaymentBtn.disabled = true;
-
-    // Save Order Before Reset
-
-    try {
-        saveCompletedOrder();
-    } catch (error) {
-        console.error("Unable to save order!", error);
-        alert("Order could not be saved. Please try again.");
-        paymentProcessing = false;
-        confirmPaymentBtn.disabled = false;
-        return;
-    }
-
     if (cart.length === 0 || paymentProcessing) return;
     const cashInput = document.getElementById("cashReceived");
     const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
@@ -644,10 +628,16 @@ function confirmPayment() {
         console.error("Payment confirmation elements not found!");
         return;
     }
-    if (typeof bootstrap === "undefined") {
+    if (typeof bootstrap === "undefined" || !bootstrap.Modal) {
         console.error("Bootstrap JavaScript is not loaded!");
         return;
     }
+    if (!paymentModalElement.classList.contains("show")) return;
+
+    // Validate Payment Amount
+    const subtotal = calculateSubtotal();
+    const discount = calculateDiscount(subtotal);
+    payableAmount = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
     const cashReceived = Number(cashInput.value);
     if (selectedPaymentMethod === "cash" &&
         ((cashInput.value.trim() === "" && payableAmount > 0) ||
@@ -656,11 +646,25 @@ function confirmPayment() {
             cashReceived < 0 ||
             cashReceived < payableAmount)) {
         alert("Enter a valid and sufficient cash amount!");
+        calculatePaymentBalance();
         return;
     }
     paymentProcessing = true;
     confirmPaymentBtn.disabled = true;
-    successAmount.textContent = formatCurrency(payableAmount);
+
+    // Save Order Before Reset
+    try {
+        saveCompletedOrder();
+    } catch (error) {
+        console.error("Unable to save order!", error);
+        alert("Order could not be saved. Please try again.");
+        paymentProcessing = false;
+        calculatePaymentBalance();
+        return;
+    }
+
+    // Display Payment Success
+    successAmount.textContent = formatCurrency(lastCompletedOrder.total);
     const paymentModal = bootstrap.Modal.getOrCreateInstance(
         paymentModalElement
     );
@@ -685,6 +689,7 @@ function resetAfterPayment() {
     const paymentError = document.getElementById("paymentError");
     const paymentBalance = document.getElementById("paymentBalance");
     const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
+    const orderNumber = document.getElementById("orderNumber");
     if (cashInput) {
         cashInput.value = "";
     }
@@ -697,6 +702,9 @@ function resetAfterPayment() {
     if (confirmPaymentBtn) {
         confirmPaymentBtn.disabled = true;
     }
+    if (orderNumber) {
+        orderNumber.textContent = "New Order";
+    }
     resetDiscount();
     resetCustomer();
     displayCart();
@@ -706,13 +714,16 @@ function resetAfterPayment() {
 
 function getSavedOrders() {
     try {
-        const orders = JSON.parse(
-            localStorage.getItem("grillMasterOrders")
-        );
-        return Array.isArray(orders) ? orders : [];
+        const savedOrders = localStorage.getItem("grillMasterOrders");
+        if (savedOrders === null) return [];
+        const orders = JSON.parse(savedOrders);
+        if (!Array.isArray(orders)) {
+            throw new Error("Invalid saved order data!");
+        }
+        return orders;
     } catch (error) {
         console.error("Unable to load saved orders!", error);
-        return [];
+        throw error;
     }
 }
 
@@ -720,8 +731,10 @@ function getSavedOrders() {
 
 function generateOrderId(orders) {
     const lastNumber = orders.reduce((highest, order) => {
-        const number = Number(order.id.replace("ORD-", ""));
-        return Number.isFinite(number)
+        const match = String(order?.id || "").match(/^ORD-(\d+)$/);
+        if (!match) return highest;
+        const number = Number(match[1]);
+        return Number.isSafeInteger(number)
             ? Math.max(highest, number)
             : highest;
     }, 0);
@@ -771,7 +784,165 @@ function saveCompletedOrder() {
         JSON.stringify(orders)
     );
     lastCompletedOrder = order;
+    console.log("Order saved successfully:", order.id);
     return order;
+}
+
+// Escape HTML
+
+function escapeHTML(value) {
+    const element = document.createElement("div");
+    element.textContent = String(value);
+    return element.innerHTML;
+}
+
+// Generate Receipt
+
+function generateReceipt(order) {
+    const receiptContent = document.getElementById("receiptContent");
+    if (!receiptContent || !order) return;
+    let receiptItems = "";
+    order.items.forEach(item => {
+        receiptItems += `
+            <tr>
+                <td>
+                    <strong>${escapeHTML(item.name)}</strong>
+                    <small>
+                        ${item.quantity} x ${formatCurrency(item.price)}
+                    </small>
+                </td>
+                <td>${formatCurrency(item.total)}</td>
+            </tr>
+        `;
+    });
+    const orderDate = new Date(order.date).toLocaleString("en-LK");
+    receiptContent.innerHTML = `
+        <div class="receipt-header">
+            <h1>Grill<span>Master</span></h1>
+            <p>BURGER SHOP</p>
+            <h4>SALES RECEIPT</h4>
+        </div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-information">
+            <p>
+                <span>Order ID:</span>
+                <strong>${escapeHTML(order.id)}</strong>
+            </p>
+            <p>
+                <span>Date:</span>
+                <strong>${escapeHTML(orderDate)}</strong>
+            </p>
+            <p>
+                <span>Cashier:</span>
+                <strong>${escapeHTML(order.cashier)}</strong>
+            </p>
+            <p>
+                <span>Customer:</span>
+                <strong>${escapeHTML(order.customer.name)}</strong>
+            </p>
+        </div>
+        <div class="receipt-divider"></div>
+        <table class="receipt-table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${receiptItems}
+            </tbody>
+        </table>
+        <div class="receipt-divider"></div>
+        <div class="receipt-information">
+            <p>
+                <span>Subtotal</span>
+                <strong>${formatCurrency(order.subtotal)}</strong>
+            </p>
+            <p>
+                <span>Discount</span>
+                <strong>${formatCurrency(order.discount)}</strong>
+            </p>
+        </div>
+        <div class="receipt-total">
+            <span>TOTAL</span>
+            <strong>${formatCurrency(order.total)}</strong>
+        </div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-information">
+            <p>
+                <span>Payment Method</span>
+                <strong>
+                    ${order.paymentMethod === "cash" ? "Cash" : "Card"}
+                </strong>
+            </p>
+            ${order.paymentMethod === "cash" ? `
+                <p>
+                    <span>Cash Received</span>
+                    <strong>${formatCurrency(order.cashReceived)}</strong>
+                </p>
+                <p>
+                    <span>Balance</span>
+                    <strong>${formatCurrency(order.balance)}</strong>
+                </p>
+            ` : ""}
+        </div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-footer">
+            <h4>Thank you for your order!</h4>
+            <p>Visit us again</p>
+            <small>Powered by GrillMaster POS</small>
+        </div>
+    `;
+}
+
+// Open Receipt Modal
+
+function openReceiptModal() {
+    if (!lastCompletedOrder) {
+        alert("No completed order found!");
+        return;
+    }
+    const successModalElement = document.getElementById("paymentSuccessModal");
+    const receiptModalElement = document.getElementById("receiptModal");
+    const receiptContent = document.getElementById("receiptContent");
+    if (!successModalElement || !receiptModalElement || !receiptContent) {
+        console.error("Receipt modal elements not found!");
+        alert("Receipt modal elements not found!");
+        return;
+    }
+    if (typeof bootstrap === "undefined" || !bootstrap.Modal) {
+        console.error("Bootstrap JavaScript is not loaded!");
+        return;
+    }
+    generateReceipt(lastCompletedOrder);
+    const successModal = bootstrap.Modal.getOrCreateInstance(
+        successModalElement
+    );
+    const receiptModal = bootstrap.Modal.getOrCreateInstance(
+        receiptModalElement
+    );
+    if (successModalElement.classList.contains("show")) {
+        successModalElement.addEventListener("hidden.bs.modal", function () {
+            receiptModal.show();
+        }, { once: true });
+        successModal.hide();
+    } else {
+        receiptModal.show();
+    }
+}
+
+// Print Receipt
+
+function printReceipt() {
+    if (!lastCompletedOrder) {
+        alert("No receipt available to print!");
+        return;
+    }
+    const receiptModal = document.getElementById("receiptModal");
+    if (!receiptModal || !receiptModal.classList.contains("show")) return;
+    generateReceipt(lastCompletedOrder);
+    window.print();
 }
 
 // Initialize POS Terminal
@@ -794,6 +965,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
     const paymentMethods = document.querySelectorAll(".payment-method");
     const quickCashButtons = document.querySelectorAll(".quick-cash-btn");
+
+    // Receipt Controls
+    const viewReceiptBtn = document.getElementById("viewReceiptBtn");
+    const printReceiptBtn = document.getElementById("printReceiptBtn");
 
     // Sidebar Toggle
     if (menuToggle) {
@@ -950,6 +1125,16 @@ document.addEventListener("DOMContentLoaded", function () {
     // Confirm Payment Event
     if (confirmPaymentBtn) {
         confirmPaymentBtn.addEventListener("click", confirmPayment);
+    }
+
+    // View Receipt Event
+    if (viewReceiptBtn) {
+        viewReceiptBtn.addEventListener("click", openReceiptModal);
+    }
+
+    // Print Receipt Event
+    if (printReceiptBtn) {
+        printReceiptBtn.addEventListener("click", printReceipt);
     }
 
     // Initialize Products and Cart
