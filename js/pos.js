@@ -564,7 +564,47 @@ function calculatePaymentBalance() {
         confirmPaymentBtn.disabled = paymentProcessing;
     }
 }
+// Set Quick Cash Amount
 
+function setQuickCash(amount) {
+    const cashInput = document.getElementById("cashReceived");
+    cashInput.value = amount === "exact"
+        ? payableAmount
+        : Number(amount);
+    calculatePaymentBalance();
+}
+// Confirm Payment
+
+function confirmPayment() {
+    if (cart.length === 0 || paymentProcessing) return;
+    const cashReceived = Number(
+        document.getElementById("cashReceived").value
+    );
+    if (selectedPaymentMethod === "cash" &&
+        (!Number.isFinite(cashReceived) ||
+         cashReceived < 0 ||
+         cashReceived < payableAmount)) {
+        alert("Insufficient cash amount!");
+        return;
+    }
+    paymentProcessing = true;
+    document.getElementById("confirmPaymentBtn").disabled = true;
+    document.getElementById("successAmount").textContent =
+        formatCurrency(payableAmount);
+    const paymentModalElement = document.getElementById("paymentModal");
+    const paymentModal = bootstrap.Modal.getOrCreateInstance(
+        paymentModalElement
+    );
+    const successModal = bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("paymentSuccessModal")
+    );
+    paymentModalElement.addEventListener("hidden.bs.modal", function () {
+        successModal.show();
+        paymentProcessing = false;
+    }, { once: true });
+    paymentModal.hide();
+    resetAfterPayment();
+}
 // Initialize POS Terminal
 
 document.addEventListener("DOMContentLoaded", function () {
