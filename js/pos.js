@@ -582,8 +582,8 @@ function confirmPayment() {
     );
     if (selectedPaymentMethod === "cash" &&
         (!Number.isFinite(cashReceived) ||
-         cashReceived < 0 ||
-         cashReceived < payableAmount)) {
+            cashReceived < 0 ||
+            cashReceived < payableAmount)) {
         alert("Insufficient cash amount!");
         return;
     }
@@ -604,6 +604,53 @@ function confirmPayment() {
     }, { once: true });
     paymentModal.hide();
     resetAfterPayment();
+}
+
+// Payment Controls
+
+const checkoutBtn = document.getElementById("checkoutBtn");
+const cashReceived = document.getElementById("cashReceived");
+const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
+const paymentMethods = document.querySelectorAll(".payment-method");
+const quickCashButtons = document.querySelectorAll(".quick-cash-btn");
+
+// Open Payment Modal Event
+
+if (checkoutBtn) {
+    checkoutBtn.addEventListener("click", openPaymentModal);
+}
+
+// Payment Method Events
+
+paymentMethods.forEach(button => {
+    button.addEventListener("click", function () {
+        selectPaymentMethod(this.dataset.method);
+    });
+});
+
+// Cash Received Event
+
+if (cashReceived) {
+    cashReceived.addEventListener("input", function () {
+        if (Number(this.value) < 0) {
+            this.value = 0;
+        }
+        calculatePaymentBalance();
+    });
+}
+
+// Quick Cash Button Events
+
+quickCashButtons.forEach(button => {
+    button.addEventListener("click", function () {
+        setQuickCash(this.dataset.amount);
+    });
+});
+
+// Confirm Payment Event
+
+if (confirmPaymentBtn) {
+    confirmPaymentBtn.addEventListener("click", confirmPayment);
 }
 // Initialize POS Terminal
 
