@@ -145,7 +145,7 @@ let selectedCustomer = null;
 let selectedPaymentMethod = "cash";
 let payableAmount = 0;
 let paymentProcessing = false;
-
+let lastCompletedOrder = null;
 
 // Display Products
 
@@ -685,6 +685,32 @@ function resetAfterPayment() {
     resetDiscount();
     resetCustomer();
     displayCart();
+}
+
+// Get Saved Orders
+
+function getSavedOrders() {
+    try {
+        const orders = JSON.parse(
+            localStorage.getItem("grillMasterOrders")
+        );
+        return Array.isArray(orders) ? orders : [];
+    } catch (error) {
+        console.error("Unable to load saved orders!", error);
+        return [];
+    }
+}
+
+// Generate Order ID
+
+function generateOrderId(orders) {
+    const lastNumber = orders.reduce((highest, order) => {
+        const number = Number(order.id.replace("ORD-", ""));
+        return Number.isFinite(number)
+            ? Math.max(highest, number)
+            : highest;
+    }, 0);
+    return "ORD-" + String(lastNumber + 1).padStart(4, "0");
 }
 
 // Initialize POS Terminal
