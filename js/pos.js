@@ -1,28 +1,6 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const menuToggle = document.getElementById("menuToggle");
-    const sidebarOverlay = document.getElementById("sidebarOverlay");
-    menuToggle.addEventListener("click", function () {
-        if (window.innerWidth <= 992) {
-            document.body.classList.remove("sidebar-collapsed");
-            document.body.classList.toggle("sidebar-open");
-        } else {
-            document.body.classList.toggle("sidebar-collapsed");
-        }
-    });
-    sidebarOverlay.addEventListener("click", function () {
-        document.body.classList.remove("sidebar-open");
-    });
-    window.addEventListener("resize", function () {
-        document.body.classList.remove("sidebar-open", "sidebar-collapsed");
-    });
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-            document.body.classList.remove("sidebar-open");
-        }
-    });
-});
 
-// Temporary Product Data
+// Grillmaster POS - Product Data
+
 const products = [
     {
         id: 1,
@@ -98,7 +76,7 @@ const products = [
     },
     {
         id: 10,
-        name: "Vanila Milkshake",
+        name: "Vanilla Milkshake",
         category: "Drinks",
         price: 650,
         image: "assets/img/Vanilla Milkshake.png",
@@ -127,18 +105,70 @@ const products = [
         price: 1700,
         image: "assets/img/Crispy Chicken Burger Combo.png",
         stock: 25
-    },
+    }
 ];
+
+// Grillmaster POS - Customer Data
+
+const customers = [
+    {
+        id: 1,
+        name: "Kasun Perera",
+        phone: "0771234567",
+        email: "kasun@example.com"
+    },
+    {
+        id: 2,
+        name: "Amaya Silva",
+        phone: "0712345678",
+        email: "amaya@example.com"
+    },
+    {
+        id: 3,
+        name: "Nimal Fernando",
+        phone: "0763456789",
+        email: "nimal@example.com"
+    },
+    {
+        id: 4,
+        name: "Dinithi Jayasinghe",
+        phone: "0754567890",
+        email: "dinithi@example.com"
+    }
+];
+
+// Global Variables
+
+let selectedCategory = "All";
+let cart = [];
+let selectedCustomer = null;
+let selectedPaymentMethod = "cash";
+let payableAmount = 0;
+let paymentProcessing = false;
+
 // Display Products
+
 function displayProducts(productList = products) {
     const productGrid = document.getElementById("productGrid");
     if (!productGrid) return;
+    if (productList.length === 0) {
+        productGrid.innerHTML = `
+            <div class="no-products">
+                <i class="bi bi-search"></i>
+                <h3>No products found</h3>
+                <p>Try another product name or category.</p>
+            </div>
+        `;
+        return;
+    }
     let productCards = "";
     productList.forEach(product => {
         productCards += `
             <div class="product-card">
                 <div class="product-image">
-                    <img src="${product.image}" alt="${product.name}">
+                    <img src="${product.image}"
+                         alt="${product.name}"
+                         loading="lazy">
                 </div>
                 <div class="product-details">
                     <div class="product-meta">
@@ -152,12 +182,12 @@ function displayProducts(productList = products) {
                     </div>
                     <h3>${product.name}</h3>
                     <div class="product-price">
-                        Rs. ${product.price.toLocaleString("en-US")}
+                        ${formatCurrency(product.price)}
                     </div>
                     <button type="button"
                         class="add-to-cart-btn"
                         data-id="${product.id}"
-                        ${product.stock === 0 ? "disabled" : ""}>
+                        ${product.stock <= 0 ? "disabled" : ""}>
                         <i class="bi bi-plus-lg"></i>
                         Add to Order
                     </button>
@@ -167,4 +197,451 @@ function displayProducts(productList = products) {
     });
     productGrid.innerHTML = productCards;
 }
-displayProducts();
+
+// Product Search and Filtering
+
+function filterProducts() {
+    const productSearch = document.getElementById("productSearch");
+    const searchText = productSearch
+        ? productSearch.value.toLowerCase().trim()
+        : "";
+    const filteredProducts = products.filter(product => {
+        const matchesSearch = product.name
+            .toLowerCase()
+            .includes(searchText);
+        const matchesCategory =
+            selectedCategory === "All" ||
+            product.category === selectedCategory;
+        return matchesSearch && matchesCategory;
+    });
+    displayProducts(filteredProducts);
+}
+
+// Add Product To Cart
+
+function addToCart(productId) {
+    const product = products.find(item => item.id === productId);
+    if (!product || product.stock <= 0) return;
+    const existingItem = cart.find(item => item.id === productId);
+    if (existingItem) {
+        if (existingItem.quantity >= product.stock) {
+            alert("Not enough stock available!");
+            return;
+        }
+        existingItem.quantity++;
+    } else {
+        cart.push({
+            ...product,
+            quantity: 1
+        });
+    }
+    displayCart();
+}
+
+// Increase Product Quantity
+
+function increaseQuantity(productId) {
+    addToCart(productId);
+}
+
+// Decrease Product Quantity
+
+function decreaseQuantity(productId) {
+    const item = cart.find(item => item.id === productId);
+    if (!item) return;
+    if (item.quantity > 1) {
+        item.quantity--;
+    } else {
+        cart = cart.filter(item => item.id !== productId);
+    }
+    displayCart();
+}
+
+// Remove Product from Cart
+
+function removeFromCart(productId) {
+    cart = cart.filter(item => item.id !== productId);
+    displayCart();
+}
+
+// Display Cart Items
+
+function displayCart() {
+    const cartItems = document.getElementById("cartItems");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const clearOrderBtn = document.getElementById("clearOrderBtn");
+    if (!cartItems) {
+        console.error("Cart container not found!");
+        return;
+    }
+
+    // Empty Cart
+    if (cart.length === 0) {
+        cartItems.innerHTML = `
+            <div class="empty-cart">
+                <i class="bi bi-cart3"></i>
+                <h4>Your cart is empty</h4>
+                <p>Select products to start an order.</p>
+            </div>
+        `;
+        if (checkoutBtn) checkoutBtn.disabled = true;
+        if (clearOrderBtn) clearOrderBtn.disabled = true;
+        resetDiscount();
+        updateOrderSummary();
+        return;
+    }
+
+    // Generate Cart Items
+    let cartHTML = "";
+    cart.forEach(item => {
+        cartHTML += `
+            <div class="cart-item">
+                <img src="${item.image}"
+                     alt="${item.name}"
+                     class="cart-item-image">
+                <div class="cart-item-details">
+                    <h4>${item.name}</h4>
+                    <p>${formatCurrency(item.price)}</p>
+                    <div class="quantity-controls">
+                        <button type="button"
+                            class="quantity-btn decrease-btn"
+                            data-id="${item.id}"
+                            aria-label="Decrease quantity">
+                            <i class="bi bi-dash"></i>
+                        </button>
+                        <span class="quantity-value">
+                            ${item.quantity}
+                        </span>
+                        <button type="button"
+                            class="quantity-btn increase-btn"
+                            data-id="${item.id}"
+                            aria-label="Increase quantity"
+                            ${item.quantity >= item.stock ? "disabled" : ""}>
+                            <i class="bi bi-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="cart-item-actions">
+                    <div class="cart-item-total">
+                        ${formatCurrency(item.price * item.quantity)}
+                    </div>
+                    <button type="button"
+                        class="remove-item-btn"
+                        data-id="${item.id}"
+                        aria-label="Remove product">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+    cartItems.innerHTML = cartHTML;
+    if (checkoutBtn) checkoutBtn.disabled = false;
+    if (clearOrderBtn) clearOrderBtn.disabled = false;
+    updateOrderSummary();
+}
+
+// Format Currency
+
+function formatCurrency(amount) {
+    return "Rs. " + amount.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+// Calculate Subtotal
+
+function calculateSubtotal() {
+    return cart.reduce((total, item) => {
+        return total + item.price * item.quantity;
+    }, 0);
+}
+
+// Calculate Discount
+
+function calculateDiscount(subtotal) {
+    const discountType = document.getElementById("discountType");
+    const discountValue = document.getElementById("discountValue");
+    if (!discountType || !discountValue) return 0;
+    let value = Number(discountValue.value);
+    if (!Number.isFinite(value) || value < 0) {
+        value = 0;
+    }
+    if (discountType.value === "percentage") {
+        value = Math.min(value, 100);
+        return Math.round(subtotal * value) / 100;
+    }
+    if (discountType.value === "fixed") {
+        return Math.round(Math.min(value, subtotal) * 100) / 100;
+    }
+    return 0;
+}
+
+// Update Order Summary
+
+function updateOrderSummary() {
+    const subtotal = calculateSubtotal();
+    const discount = calculateDiscount(subtotal);
+    const total = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
+    const subtotalElement = document.getElementById("subtotal");
+    const discountElement = document.getElementById("discountAmount");
+    const totalElement = document.getElementById("totalAmount");
+    if (subtotalElement) {
+        subtotalElement.textContent = formatCurrency(subtotal);
+    }
+    if (discountElement) {
+        discountElement.textContent = formatCurrency(discount);
+    }
+    if (totalElement) {
+        totalElement.textContent = formatCurrency(total);
+    }
+}
+
+// Reset Discount
+
+function resetDiscount() {
+    const discountType = document.getElementById("discountType");
+    const discountValue = document.getElementById("discountValue");
+    if (discountType) {
+        discountType.value = "none";
+    }
+    if (discountValue) {
+        discountValue.value = "";
+        discountValue.disabled = true;
+        discountValue.placeholder = "0";
+        discountValue.removeAttribute("max");
+    }
+}
+
+// Clear Current Order
+
+function clearOrder() {
+    if (cart.length === 0) return;
+    if (confirm("Are you sure you want to clear this order?")) {
+        cart = [];
+        resetDiscount();
+        resetCustomer();
+        displayCart();
+    }
+}
+
+// Display Customers
+
+function displayCustomers() {
+    const customerSelect = document.getElementById("customerSelect");
+    if (!customerSelect) return;
+    customerSelect.innerHTML = `
+        <option value="">Walk-in Customer</option>
+    `;
+    customers.forEach(customer => {
+        const option = document.createElement("option");
+        option.value = customer.id;
+        option.textContent = customer.name;
+        customerSelect.appendChild(option);
+    });
+}
+
+// Select Customer
+
+function selectCustomer(customerId) {
+    selectedCustomer = customers.find(customer => {
+        return customer.id === Number(customerId);
+    }) || null;
+    displayCustomerInfo();
+}
+
+// Reset Customer Selection
+
+function resetCustomer() {
+    selectedCustomer = null;
+    const customerSelect = document.getElementById("customerSelect");
+    if (customerSelect) {
+        customerSelect.value = "";
+    }
+    displayCustomerInfo();
+}
+
+// Display Customer Information
+
+function displayCustomerInfo() {
+    const customerInfo = document.getElementById("customerInfo");
+    if (!customerInfo) return;
+    if (!selectedCustomer) {
+        customerInfo.innerHTML = `
+            <div class="customer-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+            <div class="customer-details">
+                <h4>Walk-in Customer</h4>
+                <p>No registration required</p>
+            </div>
+        `;
+        return;
+    }
+    const initials = selectedCustomer.name
+        .split(" ")
+        .map(name => name.charAt(0))
+        .join("");
+    customerInfo.innerHTML = `
+        <div class="customer-avatar registered-avatar">
+            ${initials}
+        </div>
+        <div class="customer-details">
+            <h4>${selectedCustomer.name}</h4>
+            <p>
+                <i class="bi bi-telephone"></i>
+                ${selectedCustomer.phone}
+            </p>
+            <span class="customer-status">
+                Registered Customer
+            </span>
+        </div>
+    `;
+}
+
+// Initialize POS Terminal
+
+document.addEventListener("DOMContentLoaded", function () {
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const productSearch = document.getElementById("productSearch");
+    const categoryButtons = document.querySelectorAll(".category-btn");
+    const productGrid = document.getElementById("productGrid");
+    const clearOrderBtn = document.getElementById("clearOrderBtn");
+    const cartItems = document.getElementById("cartItems");
+    const discountType = document.getElementById("discountType");
+    const discountValue = document.getElementById("discountValue");
+    const customerSelect = document.getElementById("customerSelect");
+
+    // Sidebar Toggle
+    if (menuToggle) {
+        menuToggle.addEventListener("click", function () {
+            if (window.innerWidth <= 992) {
+                document.body.classList.remove("sidebar-collapsed");
+                document.body.classList.toggle("sidebar-open");
+            } else {
+                document.body.classList.toggle("sidebar-collapsed");
+            }
+        });
+    }
+
+    // Sidebar Overlay
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener("click", function () {
+            document.body.classList.remove("sidebar-open");
+        });
+    }
+
+    // Window Resize
+    window.addEventListener("resize", function () {
+        document.body.classList.remove(
+            "sidebar-open",
+            "sidebar-collapsed"
+        );
+    });
+
+    // Escape Key
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            document.body.classList.remove("sidebar-open");
+        }
+    });
+
+    // Real-time Product Search
+    if (productSearch) {
+        productSearch.addEventListener("input", filterProducts);
+    }
+
+    // Category Filtering
+    categoryButtons.forEach(button => {
+        button.addEventListener("click", function () {
+            categoryButtons.forEach(btn => {
+                btn.classList.remove("active");
+            });
+            this.classList.add("active");
+            selectedCategory = this.dataset.category;
+            filterProducts();
+        });
+    });
+
+    // Add to Order Buttons
+    if (productGrid) {
+        productGrid.addEventListener("click", function (event) {
+            const button = event.target.closest(".add-to-cart-btn");
+            if (!button || button.disabled) return;
+            const productId = Number(button.dataset.id);
+            addToCart(productId);
+        });
+    }
+
+    // Clear Order Button
+    if (clearOrderBtn) {
+        clearOrderBtn.addEventListener("click", clearOrder);
+    }
+
+    // Cart Button Events
+    if (cartItems) {
+        cartItems.addEventListener("click", function (event) {
+            const button = event.target.closest("button[data-id]");
+            if (!button || button.disabled) return;
+            const productId = Number(button.dataset.id);
+            if (button.classList.contains("increase-btn")) {
+                increaseQuantity(productId);
+            } else if (button.classList.contains("decrease-btn")) {
+                decreaseQuantity(productId);
+            } else if (button.classList.contains("remove-item-btn")) {
+                removeFromCart(productId);
+            }
+        });
+    }
+
+    // Discount Controls
+    if (discountType && discountValue) {
+        discountType.addEventListener("change", function () {
+            discountValue.value = "";
+            discountValue.disabled = this.value === "none";
+            if (this.value === "percentage") {
+                discountValue.max = 100;
+                discountValue.placeholder = "Enter %";
+            } else if (this.value === "fixed") {
+                discountValue.removeAttribute("max");
+                discountValue.placeholder = "Enter amount";
+            } else {
+                discountValue.removeAttribute("max");
+                discountValue.placeholder = "0";
+            }
+            updateOrderSummary();
+        });
+
+        discountValue.addEventListener("input", function () {
+            if (Number(this.value) < 0) {
+                this.value = 0;
+            }
+            if (discountType.value === "percentage" &&
+                Number(this.value) > 100) {
+                this.value = 100;
+            }
+            if (discountType.value === "fixed" &&
+                Number(this.value) > calculateSubtotal()) {
+                this.value = calculateSubtotal();
+            }
+            updateOrderSummary();
+        });
+    }
+
+    // Customer Selection Event
+    if (customerSelect) {
+        customerSelect.addEventListener("change", function () {
+            selectCustomer(this.value);
+        });
+    }
+
+    // Initialize Products and Cart
+    displayProducts();
+    displayCart();
+    displayCustomers();
+    displayCustomerInfo();
+
+    console.log("GrillMaster POS initialized successfully!");
+});

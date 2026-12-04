@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/pos.css">
     <link rel="stylesheet" href="css/responsive.css">
 </head>
+
 <body>
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
@@ -97,7 +98,8 @@
                 <section class="product-section">
                     <div class="product-search">
                         <i class="bi bi-search"></i>
-                        <input type="search" id="productSearch" placeholder="Search products..." aria-label="Search products">
+                        <input type="search" id="productSearch" placeholder="Search products..."
+                            aria-label="Search products">
                     </div>
                     <div class="category-filters">
                         <button class="category-btn active" data-category="All">All Items</button>
@@ -116,11 +118,25 @@
                         <h2>Current Order</h2>
                         <span id="orderNumber">New Order</span>
                     </div>
+                    <!-- Customer Selection -->
+
                     <div class="customer-select">
                         <i class="bi bi-person"></i>
                         <select id="customerSelect" aria-label="Select customer">
                             <option value="">Walk-in Customer</option>
                         </select>
+                    </div>
+
+                    <!-- Customer Information -->
+
+                    <div class="customer-info" id="customerInfo">
+                        <div class="customer-avatar">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <div class="customer-details">
+                            <h4>Walk-in Customer</h4>
+                            <p>No registration required</p>
+                        </div>
                     </div>
                     <div class="cart-items" id="cartItems">
                         <div class="empty-cart">
@@ -133,6 +149,19 @@
                         <div class="summary-row">
                             <span>Subtotal</span>
                             <span id="subtotal">Rs. 0.00</span>
+                            <!-- Discount Controls -->
+                            <div class="discount-controls">
+                                <label for="discountType">Apply Discount</label>
+                                <div class="discount-input-group">
+                                    <select id="discountType">
+                                        <option value="none">No Discount</option>
+                                        <option value="percentage">Percentage (%)</option>
+                                        <option value="fixed">Fixed Amount (Rs.)</option>
+                                    </select>
+                                    <input type="number" id="discountValue" placeholder="0" aria-label="Discount value"
+                                        min="0" step="0.01" disabled>
+                                </div>
+                            </div>
                         </div>
                         <div class="summary-row">
                             <span>Discount</span>
@@ -155,6 +184,109 @@
             </div>
         </section>
     </main>
+
+    <!-- Payment Modal -->
+
+    <div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content payment-modal-content">
+                <div class="modal-header">
+                    <div class="payment-heading">
+                        <div class="payment-icon">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                        <div>
+                            <h4 id="paymentModalTitle">Complete Payment</h4>
+                            <p>Choose a payment method</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+
+                    <!-- Total Payable Amount -->
+
+                    <div class="payment-total-box">
+                        <span>Total Payable Amount</span>
+                        <h2 id="paymentTotal">Rs. 0.00</h2>
+                    </div>
+
+                    <!-- Payment Methods -->
+
+                    <label class="payment-label">Payment Method</label>
+                    <div class="payment-methods">
+                        <button type="button" class="payment-method active" data-method="cash">
+                            <i class="bi bi-cash-stack"></i>
+                            <span>Cash</span>
+                        </button>
+                        <button type="button" class="payment-method" data-method="card">
+                            <i class="bi bi-credit-card"></i>
+                            <span>Card</span>
+                        </button>
+                    </div>
+
+                    <!-- Cash Payment -->
+
+                    <div id="cashPaymentSection">
+                        <label class="payment-label" for="cashReceived">Cash Received (Rs.)</label>
+                        <input type="number" id="cashReceived" class="cash-input" placeholder="Enter cash amount"
+                            min="0" step="0.01">
+                        <div class="quick-cash-buttons">
+                            <button type="button" class="quick-cash-btn" data-amount="exact">Exact</button>
+                            <button type="button" class="quick-cash-btn" data-amount="1000">1,000</button>
+                            <button type="button" class="quick-cash-btn" data-amount="5000">5,000</button>
+                            <button type="button" class="quick-cash-btn" data-amount="10000">10,000</button>
+                        </div>
+                        <div class="payment-balance-box">
+                            <span id="balanceLabel">Balance to Customer</span>
+                            <h4 id="paymentBalance">Rs. 0.00</h4>
+                        </div>
+                        <p id="paymentError" class="payment-error"></p>
+                    </div>
+
+                    <!-- Card Payment -->
+
+                    <div id="cardPaymentSection" class="card-payment-section" hidden>
+                        <i class="bi bi-credit-card-2-front"></i>
+                        <h5>Card Payment</h5>
+                        <p>Confirm after the payment is approved on the card terminal.</p>
+                    </div>
+
+                    <!-- Confirm Payment -->
+
+                    <button type="button" id="confirmPaymentBtn" class="confirm-payment-btn" disabled>
+                        <i class="bi bi-check-circle"></i>
+                        Confirm Payment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Success Modal -->
+
+    <div class="modal fade" id="paymentSuccessModal" tabindex="-1" aria-labelledby="paymentSuccessTitle"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content payment-modal-content">
+                <div class="modal-body payment-success">
+                    <div class="success-icon">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <h2 id="paymentSuccessTitle">Payment Successful!</h2>
+                    <p>Transaction completed successfully.</p>
+                    <h3 id="successAmount">Rs. 0.00</h3>
+                    <button type="button" class="confirm-payment-btn" data-bs-dismiss="modal">
+                        <i class="bi bi-plus-circle"></i>
+                        New Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="js/pos.js"></script>
 </body>
+
 </html>
