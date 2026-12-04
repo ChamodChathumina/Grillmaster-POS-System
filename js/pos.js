@@ -532,6 +532,39 @@ function selectPaymentMethod(method) {
     cardSection.hidden = method !== "card";
     calculatePaymentBalance();
 }
+
+// Calculate Payment Balance
+
+function calculatePaymentBalance() {
+    const cashInput = document.getElementById("cashReceived");
+    const paymentBalance = document.getElementById("paymentBalance");
+    const balanceLabel = document.getElementById("balanceLabel");
+    const paymentError = document.getElementById("paymentError");
+    const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
+    if (selectedPaymentMethod === "card") {
+        confirmPaymentBtn.disabled = paymentProcessing;
+        paymentError.textContent = "";
+        return;
+    }
+    const cashReceived = Number(cashInput.value);
+    const validCash = Number.isFinite(cashReceived) && cashReceived >= 0;
+    const balance = validCash
+        ? Math.round((cashReceived - payableAmount) * 100) / 100
+        : -payableAmount;
+    paymentBalance.textContent = formatCurrency(Math.abs(balance));
+    if (!validCash || balance < 0) {
+        balanceLabel.textContent = "Remaining Amount";
+        paymentBalance.style.color = "#ef4444";
+        paymentError.textContent = "Insufficient cash amount!";
+        confirmPaymentBtn.disabled = true;
+    } else {
+        balanceLabel.textContent = "Balance to Customer";
+        paymentBalance.style.color = "#84cc16";
+        paymentError.textContent = "";
+        confirmPaymentBtn.disabled = paymentProcessing;
+    }
+}
+
 // Initialize POS Terminal
 
 document.addEventListener("DOMContentLoaded", function () {
