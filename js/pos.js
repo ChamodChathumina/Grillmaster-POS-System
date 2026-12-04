@@ -713,6 +713,52 @@ function generateOrderId(orders) {
     return "ORD-" + String(lastNumber + 1).padStart(4, "0");
 }
 
+// Save Completed Order
+
+function saveCompletedOrder() {
+    const orders = getSavedOrders();
+    const subtotal = calculateSubtotal();
+    const discount = calculateDiscount(subtotal);
+    const cashReceived = selectedPaymentMethod === "cash"
+        ? Number(document.getElementById("cashReceived").value)
+        : payableAmount;
+    const order = {
+        id: generateOrderId(orders),
+        date: new Date().toISOString(),
+        cashier: "Admin",
+        customer: selectedCustomer
+            ? { ...selectedCustomer }
+            : {
+                id: null,
+                name: "Walk-in Customer"
+            },
+        items: cart.map(item => ({
+            id: item.id,
+            name: item.name,
+            category: item.category,
+            price: item.price,
+            quantity: item.quantity,
+            total: item.price * item.quantity
+        })),
+        subtotal: subtotal,
+        discount: discount,
+        total: payableAmount,
+        paymentMethod: selectedPaymentMethod,
+        cashReceived: cashReceived,
+        balance: selectedPaymentMethod === "cash"
+            ? Math.round((cashReceived - payableAmount) * 100) / 100
+            : 0,
+        status: "Completed"
+    };
+    orders.push(order);
+    localStorage.setItem(
+        "grillMasterOrders",
+        JSON.stringify(orders)
+    );
+    lastCompletedOrder = order;
+    return order;
+}
+
 // Initialize POS Terminal
 
 document.addEventListener("DOMContentLoaded", function () {
