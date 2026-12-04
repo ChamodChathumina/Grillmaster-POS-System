@@ -12,13 +12,33 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Sidebar Toggle
+    // Responsive Sidebar Toggle
     const menuToggle = document.getElementById("menuToggle");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
     if (menuToggle) {
         menuToggle.addEventListener("click", function () {
-            document.body.classList.toggle("sidebar-collapsed");
-            console.log("Sidebar toggled");
+            if (window.innerWidth <= 992) {
+                document.body.classList.remove("sidebar-collapsed");
+                document.body.classList.toggle("sidebar-open");
+            } else {
+                document.body.classList.toggle("sidebar-collapsed");
+            }
         });
     }
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener("click", function () {
+            document.body.classList.remove("sidebar-open");
+        });
+    }
+    window.addEventListener("resize", function () {
+        document.body.classList.remove("sidebar-open");
+        document.body.classList.remove("sidebar-collapsed");
+    });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            document.body.classList.remove("sidebar-open");
+        }
+    });
 
     // Animated Statistics Counters
     const counters = document.querySelectorAll(".counter");
@@ -150,3 +170,77 @@ document.addEventListener("DOMContentLoaded", function () {
         console.error("Category chart canvas not found.");
     }
 });
+// Temporary Recent Orders Data
+const recentOrders = [
+    {
+        id: "GM1001",
+        customer: "Kasun Perera",
+        date: "2026-12-04",
+        amount: 2450,
+        payment: "Cash",
+        status: "Completed"
+    },
+    {
+        id: "GM1002",
+        customer: "Amaya Silva",
+        date: "2026-12-04",
+        amount: 1850,
+        payment: "Card",
+        status: "Pending"
+    },
+    {
+        id: "GM1003",
+        customer: "Nimal Fernando",
+        date: "2026-12-04",
+        amount: 3200,
+        payment: "Card",
+        status: "Completed"
+    },
+    {
+        id: "GM1004",
+        customer: "Walk-in Customer",
+        date: "2026-12-04",
+        amount: 950,
+        payment: "Cash",
+        status: "Cancelled"
+    },
+    {
+        id: "GM1005",
+        customer: "Dinithi Silva",
+        date: "2026-12-04",
+        amount: 4500,
+        payment: "Card",
+        status: "Completed"
+    }
+];
+// Display Recent Orders
+function displayRecentOrders() {
+    const tableBody = document.getElementById("recentOrdersBody");
+    const ordersCount = document.getElementById("ordersCount");
+    if (!tableBody || !ordersCount) return;
+    let tableRows = "";
+    recentOrders.forEach(order => {
+        tableRows += `
+            <tr>
+                <td class="order-id">#${order.id}</td>
+                <td>${order.customer}</td>
+                <td>${order.date}</td>
+                <td class="order-amount">
+                    Rs. ${order.amount.toLocaleString("en-US")}
+                </td>
+                <td class="payment-method">
+                    ${order.payment}
+                </td>
+                <td>
+                    <span class="order-status ${order.status.toLowerCase()}">
+                        <i class="bi bi-circle-fill" style="font-size:6px"></i>
+                        ${order.status}
+                    </span>
+                </td>
+            </tr>
+        `;
+    });
+    tableBody.innerHTML = tableRows;
+    ordersCount.textContent = `Showing ${recentOrders.length} recent orders`;
+}
+displayRecentOrders();

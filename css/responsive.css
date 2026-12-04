@@ -1,0 +1,116 @@
+/* Dashboard Responsive Layout */
+.sidebar {
+    z-index: 1000;
+}
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(3px);
+    z-index: 999;
+}
+.topbar-left {
+    min-width: 0;
+}
+.topbar-right {
+    flex-shrink: 0;
+}
+.search-box {
+    max-width: 100%;
+}
+.recent-orders {
+    min-width: 0;
+}
+.orders-table {
+    min-width: 700px;
+}
+/* Small Desktop Screens */
+@media (max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .search-box {
+        width: 220px;
+    }
+}
+/* Tablets */
+@media (max-width: 992px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    .main-content {
+        margin-left: 0;
+    }
+    body.sidebar-open .sidebar {
+        transform: translateX(0);
+    }
+    body.sidebar-open .sidebar-overlay {
+        display: block;
+    }
+    body.sidebar-open {
+        overflow: hidden;
+    }
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+    .dashboard-content {
+        padding: 24px;
+    }
+    .topbar {
+        padding: 0 20px;
+    }
+}
+/* Mobile Phones */
+@media (max-width: 576px) {
+    .topbar {
+        height: 65px;
+        padding: 0 15px;
+    }
+    .topbar-left,
+    .topbar-right {
+        gap: 15px;
+    }
+    .search-box {
+        display: none;
+    }
+    .admin-info {
+        display: none;
+    }
+    .admin-profile {
+        padding-left: 12px;
+    }
+    .admin-avatar {
+        width: 36px;
+        height: 36px;
+    }
+    .dashboard-content {
+        padding: 16px;
+    }
+    .page-heading h1 {
+        font-size: 23px;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    .stat-card {
+        padding: 18px;
+    }
+    .analytics-grid {
+        gap: 15px;
+    }
+    .chart-card {
+        padding: 16px;
+    }
+    .chart-container {
+        height: 240px;
+    }
+    .recent-orders {
+        padding: 16px;
+    }
+    .orders-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
