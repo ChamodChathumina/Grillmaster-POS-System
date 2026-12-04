@@ -1,0 +1,209 @@
+
+/* POS Layout */
+.pos-content {
+    padding: 30px;
+}
+.pos-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 350px;
+    gap: 24px;
+    align-items: start;
+}
+.product-section {
+    min-width: 0;
+}
+/* Product Search */
+.product-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+.product-search input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+}
+/* Category Filters */
+.category-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+.category-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    transition: 0.3s ease;
+}
+.category-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+.category-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #0b1017;
+    font-weight: 600;
+}
+/* Product Grid */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 18px;
+}
+/* Order Panel */
+.order-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    position: sticky;
+    top: 20px;
+}
+.order-header {
+    margin-bottom: 22px;
+}
+.order-header h2 {
+    font-size: 21px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+.order-header span {
+    font-size: 12px;
+    color: var(--muted);
+}
+.customer-select {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 8px;
+    color: var(--muted);
+}
+.customer-select select {
+    width: 100%;
+    background: transparent;
+    color: white;
+    border: none;
+    outline: none;
+}
+.customer-select option {
+    background: var(--surface);
+    color: white;
+}
+/* Cart */
+.cart-items {
+    min-height: 230px;
+    max-height: 360px;
+    overflow-y: auto;
+    margin: 20px 0;
+}
+.empty-cart {
+    text-align: center;
+    padding: 55px 10px;
+    color: var(--muted);
+}
+.empty-cart i {
+    font-size: 45px;
+    opacity: 0.5;
+}
+.empty-cart h4 {
+    font-size: 15px;
+    margin-top: 15px;
+}
+.empty-cart p {
+    font-size: 12px;
+}
+/* Order Summary */
+.order-summary {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+}
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    font-size: 13px;
+    color: var(--muted);
+}
+.summary-total {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    margin-top: 18px;
+    margin-bottom: 20px;
+}
+.summary-total span {
+    font-size: 13px;
+    color: var(--muted);
+}
+.summary-total h2 {
+    color: var(--primary);
+    font-size: 30px;
+    font-weight: 700;
+    margin-top: 5px;
+}
+.checkout-btn,
+.clear-order-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.3s ease;
+}
+.checkout-btn {
+    background: var(--primary);
+    color: #0b1017;
+    border: none;
+    margin-bottom: 10px;
+}
+.checkout-btn:hover:not(:disabled) {
+    background: #a3e635;
+}
+.clear-order-btn {
+    background: transparent;
+    border: 1px solid #ef4444;
+    color: #f87171;
+}
+.clear-order-btn:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.1);
+}
+.checkout-btn:disabled,
+.clear-order-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+/* Basic Responsive Layout */
+@media (max-width: 1100px) {
+    .pos-layout {
+        grid-template-columns: 1fr;
+    }
+    .order-panel {
+        position: static;
+    }
+}
+@media (max-width: 576px) {
+    .pos-content {
+        padding: 16px;
+    }
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .category-btn {
+        padding: 8px 12px;
+    }
+}
