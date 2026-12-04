@@ -146,6 +146,7 @@ let selectedPaymentMethod = "cash";
 let payableAmount = 0;
 let paymentProcessing = false;
 
+
 // Display Products
 
 function displayProducts(productList = products) {
@@ -499,10 +500,38 @@ function displayCustomerInfo() {
         </div>
     `;
 }
+
+
 // Open Payment Modal
 
 function openPaymentModal() {
     if (cart.length === 0 || paymentProcessing) return;
+    const requiredIds = [
+        "paymentModal",
+        "paymentTotal",
+        "cashReceived",
+        "cashPaymentSection",
+        "cardPaymentSection",
+        "paymentBalance",
+        "balanceLabel",
+        "paymentError",
+        "confirmPaymentBtn",
+        "paymentSuccessModal",
+        "successAmount"
+    ];
+    const missingElements = requiredIds.filter(id => {
+        return !document.getElementById(id);
+    });
+    if (missingElements.length > 0) {
+        console.error("Missing HTML elements:", missingElements);
+        alert("Missing HTML elements: " + missingElements.join(", "));
+        return;
+    }
+    if (typeof bootstrap === "undefined" || !bootstrap.Modal) {
+        console.error("Bootstrap JavaScript is not loaded!");
+        alert("Bootstrap JavaScript is not loaded!");
+        return;
+    }
     const subtotal = calculateSubtotal();
     const discount = calculateDiscount(subtotal);
     payableAmount = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
@@ -515,13 +544,17 @@ function openPaymentModal() {
     );
     paymentModal.show();
 }
+
 // Select Payment Method
 
 function selectPaymentMethod(method) {
+    if (method !== "cash" && method !== "card") return;
+    if (paymentProcessing) return;
     selectedPaymentMethod = method;
     const paymentMethods = document.querySelectorAll(".payment-method");
     const cashSection = document.getElementById("cashPaymentSection");
     const cardSection = document.getElementById("cardPaymentSection");
+    if (!cashSection || !cardSection) return;
     paymentMethods.forEach(button => {
         button.classList.toggle(
             "active",
@@ -541,117 +574,119 @@ function calculatePaymentBalance() {
     const balanceLabel = document.getElementById("balanceLabel");
     const paymentError = document.getElementById("paymentError");
     const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
+    if (!cashInput || !paymentBalance || !balanceLabel ||
+        !paymentError || !confirmPaymentBtn) return;
     if (selectedPaymentMethod === "card") {
-        confirmPaymentBtn.disabled = paymentProcessing;
+        confirmPaymentBtn.disabled = paymentProcessing || cart.length === 0;
         paymentError.textContent = "";
         return;
     }
     const cashReceived = Number(cashInput.value);
-    const validCash = Number.isFinite(cashReceived) && cashReceived >= 0;
+    const validCash =
+        (cashInput.value.trim() !== "" || payableAmount === 0) &&
+        Number.isFinite(cashReceived) &&
+        cashReceived >= 0 &&
+        cashInput.validity.valid;
     const balance = validCash
         ? Math.round((cashReceived - payableAmount) * 100) / 100
         : -payableAmount;
     paymentBalance.textContent = formatCurrency(Math.abs(balance));
-    if (!validCash || balance < 0) {
+    if (!validCash || cashReceived < payableAmount) {
         balanceLabel.textContent = "Remaining Amount";
         paymentBalance.style.color = "#ef4444";
-        paymentError.textContent = "Insufficient cash amount!";
+        paymentError.textContent = "Enter a valid and sufficient cash amount!";
         confirmPaymentBtn.disabled = true;
     } else {
         balanceLabel.textContent = "Balance to Customer";
         paymentBalance.style.color = "#84cc16";
         paymentError.textContent = "";
-        confirmPaymentBtn.disabled = paymentProcessing;
+        confirmPaymentBtn.disabled = paymentProcessing || cart.length === 0;
     }
 }
+
 // Set Quick Cash Amount
 
 function setQuickCash(amount) {
     const cashInput = document.getElementById("cashReceived");
+    if (!cashInput || paymentProcessing) return;
     cashInput.value = amount === "exact"
         ? payableAmount
         : Number(amount);
     calculatePaymentBalance();
 }
+
 // Confirm Payment
 
 function confirmPayment() {
     if (cart.length === 0 || paymentProcessing) return;
-    const cashReceived = Number(
-        document.getElementById("cashReceived").value
-    );
+    const cashInput = document.getElementById("cashReceived");
+    const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
+    const successAmount = document.getElementById("successAmount");
+    const paymentModalElement = document.getElementById("paymentModal");
+    const successModalElement = document.getElementById("paymentSuccessModal");
+    if (!cashInput || !confirmPaymentBtn || !successAmount ||
+        !paymentModalElement || !successModalElement) {
+        console.error("Payment confirmation elements not found!");
+        return;
+    }
+    if (typeof bootstrap === "undefined") {
+        console.error("Bootstrap JavaScript is not loaded!");
+        return;
+    }
+    const cashReceived = Number(cashInput.value);
     if (selectedPaymentMethod === "cash" &&
-        (!Number.isFinite(cashReceived) ||
-            cashReceived < 0 ||
-            cashReceived < payableAmount)) {
-        alert("Insufficient cash amount!");
+        ((cashInput.value.trim() === "" && payableAmount > 0) ||
+         !cashInput.validity.valid ||
+         !Number.isFinite(cashReceived) ||
+         cashReceived < 0 ||
+         cashReceived < payableAmount)) {
+        alert("Enter a valid and sufficient cash amount!");
         return;
     }
     paymentProcessing = true;
-    document.getElementById("confirmPaymentBtn").disabled = true;
-    document.getElementById("successAmount").textContent =
-        formatCurrency(payableAmount);
-    const paymentModalElement = document.getElementById("paymentModal");
+    confirmPaymentBtn.disabled = true;
+    successAmount.textContent = formatCurrency(payableAmount);
     const paymentModal = bootstrap.Modal.getOrCreateInstance(
         paymentModalElement
     );
     const successModal = bootstrap.Modal.getOrCreateInstance(
-        document.getElementById("paymentSuccessModal")
+        successModalElement
     );
     paymentModalElement.addEventListener("hidden.bs.modal", function () {
+        resetAfterPayment();
         successModal.show();
         paymentProcessing = false;
     }, { once: true });
     paymentModal.hide();
-    resetAfterPayment();
 }
 
-// Payment Controls
+// Reset Order After Payment
 
-const checkoutBtn = document.getElementById("checkoutBtn");
-const cashReceived = document.getElementById("cashReceived");
-const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
-const paymentMethods = document.querySelectorAll(".payment-method");
-const quickCashButtons = document.querySelectorAll(".quick-cash-btn");
-
-// Open Payment Modal Event
-
-if (checkoutBtn) {
-    checkoutBtn.addEventListener("click", openPaymentModal);
+function resetAfterPayment() {
+    cart = [];
+    payableAmount = 0;
+    selectedPaymentMethod = "cash";
+    const cashInput = document.getElementById("cashReceived");
+    const paymentError = document.getElementById("paymentError");
+    const paymentBalance = document.getElementById("paymentBalance");
+    const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
+    if (cashInput) {
+        cashInput.value = "";
+    }
+    if (paymentError) {
+        paymentError.textContent = "";
+    }
+    if (paymentBalance) {
+        paymentBalance.textContent = formatCurrency(0);
+    }
+    if (confirmPaymentBtn) {
+        confirmPaymentBtn.disabled = true;
+    }
+    resetDiscount();
+    resetCustomer();
+    displayCart();
 }
 
-// Payment Method Events
-
-paymentMethods.forEach(button => {
-    button.addEventListener("click", function () {
-        selectPaymentMethod(this.dataset.method);
-    });
-});
-
-// Cash Received Event
-
-if (cashReceived) {
-    cashReceived.addEventListener("input", function () {
-        if (Number(this.value) < 0) {
-            this.value = 0;
-        }
-        calculatePaymentBalance();
-    });
-}
-
-// Quick Cash Button Events
-
-quickCashButtons.forEach(button => {
-    button.addEventListener("click", function () {
-        setQuickCash(this.dataset.amount);
-    });
-});
-
-// Confirm Payment Event
-
-if (confirmPaymentBtn) {
-    confirmPaymentBtn.addEventListener("click", confirmPayment);
-}
 // Initialize POS Terminal
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -665,6 +700,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const discountType = document.getElementById("discountType");
     const discountValue = document.getElementById("discountValue");
     const customerSelect = document.getElementById("customerSelect");
+
+    // Payment Controls
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const cashReceived = document.getElementById("cashReceived");
+    const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
+    const paymentMethods = document.querySelectorAll(".payment-method");
+    const quickCashButtons = document.querySelectorAll(".quick-cash-btn");
 
     // Sidebar Toggle
     if (menuToggle) {
@@ -787,6 +829,40 @@ document.addEventListener("DOMContentLoaded", function () {
         customerSelect.addEventListener("change", function () {
             selectCustomer(this.value);
         });
+    }
+
+    // Open Payment Modal Event
+    if (checkoutBtn) {
+        checkoutBtn.addEventListener("click", openPaymentModal);
+    }
+
+    // Payment Method Events
+    paymentMethods.forEach(button => {
+        button.addEventListener("click", function () {
+            selectPaymentMethod(this.dataset.method);
+        });
+    });
+
+    // Cash Received Event
+    if (cashReceived) {
+        cashReceived.addEventListener("input", function () {
+            if (Number(this.value) < 0) {
+                this.value = 0;
+            }
+            calculatePaymentBalance();
+        });
+    }
+
+    // Quick Cash Button Events
+    quickCashButtons.forEach(button => {
+        button.addEventListener("click", function () {
+            setQuickCash(this.dataset.amount);
+        });
+    });
+
+    // Confirm Payment Event
+    if (confirmPaymentBtn) {
+        confirmPaymentBtn.addEventListener("click", confirmPayment);
     }
 
     // Initialize Products and Cart
