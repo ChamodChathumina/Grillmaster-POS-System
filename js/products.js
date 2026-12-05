@@ -138,7 +138,7 @@ function displayProducts(productList = products) {
                     </button>
                     <button type="button" class="product-action-btn delete-product-btn"
                         data-id="${Number(product.id)}" title="Delete Product"
-                        aria-label="Delete Product" disabled>
+                        aria-label="Delete Product">
                         <i class="bi bi-trash3"></i>
                     </button>
                 </div>
@@ -498,6 +498,125 @@ function updateProduct(event) {
     }
 }
 
+// Open Delete Product Modal
+
+function openDeleteProductModal(productId) {
+    const product = products.find(product =>
+        Number(product.id) === Number(productId)
+    );
+
+    // Validate Product
+    if (!product) {
+        alert("Product not found!");
+        return;
+    }
+
+    // Display Selected Product Details
+    document.getElementById("deleteProductId").value = product.id;
+    document.getElementById("deleteProductName").textContent = product.name;
+
+    document.getElementById("deleteProductIdDisplay").textContent =
+        "PRD-" + String(product.id).padStart(3, "0") + " · " + product.category;
+
+    document.getElementById("deleteProductPrice").textContent =
+        formatCurrency(product.price);
+
+    // Display Product Image
+    const productImage = document.getElementById("deleteProductImage");
+
+    productImage.src = product.image || "assets/img/logo.png";
+    productImage.alt = product.name;
+
+    // Enable Confirm Delete Button
+    document.getElementById("confirmDeleteBtn").disabled = false;
+
+    // Open Delete Product Modal
+    const modal = bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("deleteProductModal")
+    );
+
+    modal.show();
+}
+
+// Delete Product
+
+function deleteProduct() {
+    const deleteProductId = document.getElementById("deleteProductId");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+    const productId = Number(deleteProductId.value);
+
+    // Validate Product ID
+    if (!Number.isSafeInteger(productId) || productId <= 0) {
+        alert("Invalid product ID!");
+        return;
+    }
+
+    // Prevent Multiple Deletion
+    if (confirmDeleteBtn.disabled) return;
+
+    confirmDeleteBtn.disabled = true;
+
+    try {
+        const currentProducts = getProducts();
+
+        // Find Selected Product
+        const selectedProduct = currentProducts.find(product =>
+            Number(product.id) === productId
+        );
+
+        if (!selectedProduct) {
+            alert("Product not found!");
+            confirmDeleteBtn.disabled = false;
+            return;
+        }
+
+        // Preserve Product ID Sequence
+        const highestId = currentProducts.reduce((highest, product) => {
+            return Math.max(highest, Number(product.id));
+        }, 0);
+
+        const lastId =
+            Number(localStorage.getItem("grillMasterLastProductId")) || 0;
+
+        localStorage.setItem(
+            "grillMasterLastProductId",
+            String(Math.max(highestId, lastId))
+        );
+
+        // Remove Selected Product
+        const updatedProducts = currentProducts.filter(product =>
+            Number(product.id) !== productId
+        );
+
+        // Save Updated Product Data
+        saveProducts(updatedProducts);
+        products = updatedProducts;
+
+        // Clear Selected Product ID
+        deleteProductId.value = "";
+
+        // Update Product Interface
+        resetFilters();
+        updateProductStatistics(products);
+
+        // Close Delete Product Modal
+        const modal = bootstrap.Modal.getInstance(
+            document.getElementById("deleteProductModal")
+        );
+
+        if (modal) {
+            modal.hide();
+        }
+
+        console.log("Product deleted successfully:", selectedProduct);
+        alert("Product deleted successfully!");
+    } catch (error) {
+        console.error("Unable to delete product!", error);
+        alert("Unable to complete product deletion. Please refresh and check.");
+        confirmDeleteBtn.disabled = false;
+    }
+}
+
 // Initialize Product Management
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -511,6 +630,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const addProductForm = document.getElementById("addProductForm");
     const editProductForm = document.getElementById("editProductForm");
     const productsTableBody = document.getElementById("productsTableBody");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
 
     // Sidebar Toggle
     if (menuToggle) {
@@ -581,6 +701,7 @@ document.addEventListener("DOMContentLoaded", function () {
         productsTableBody.addEventListener("click", function (event) {
             const viewButton = event.target.closest(".view-product-btn");
             const editButton = event.target.closest(".edit-product-btn");
+            const deleteButton = event.target.closest(".delete-product-btn");
 
             // View Product Button
             if (viewButton) {
@@ -591,12 +712,22 @@ document.addEventListener("DOMContentLoaded", function () {
             if (editButton) {
                 openEditProductModal(editButton.dataset.id);
             }
+
+            // Delete Product Button
+            if (deleteButton) {
+                openDeleteProductModal(deleteButton.dataset.id);
+            }
         });
     }
 
     // Edit Product Form
     if (editProductForm) {
         editProductForm.addEventListener("submit", updateProduct);
+    }
+
+    // Confirm Delete Product
+    if (confirmDeleteBtn) {
+        confirmDeleteBtn.addEventListener("click", deleteProduct);
     }
 
     // Initialize Product Data
