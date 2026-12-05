@@ -1,4 +1,3 @@
-
 // Low Stock Threshold
 
 const LOW_STOCK_THRESHOLD = 10;
@@ -135,6 +134,11 @@ function displayProducts(productList = products) {
                         data-id="${Number(product.id)}" title="Edit Product"
                         aria-label="Edit Product">
                         <i class="bi bi-pencil-square"></i>
+                    </button>
+                    <button type="button" class="product-action-btn manage-stock-btn"
+                        data-id="${Number(product.id)}" title="Manage Stock"
+                        aria-label="Manage Stock">
+                        <i class="bi bi-boxes"></i>
                     </button>
                     <button type="button" class="product-action-btn delete-product-btn"
                         data-id="${Number(product.id)}" title="Delete Product"
@@ -617,6 +621,269 @@ function deleteProduct() {
     }
 }
 
+// Open Manage Stock Modal
+
+function openManageStockModal(productId) {
+    const product = products.find(product =>
+        Number(product.id) === Number(productId)
+    );
+
+    // Validate Product
+    if (!product) {
+        alert("Product not found!");
+        return;
+    }
+
+    // Reset Stock Form
+    document.getElementById("manageStockForm").reset();
+
+    // Display Product Information
+    document.getElementById("stockProductId").value = product.id;
+    document.getElementById("stockProductName").textContent = product.name;
+    document.getElementById("stockProductIdDisplay").textContent =
+        "PRD-" + String(product.id).padStart(3, "0") + " · " + product.category;
+
+    document.getElementById("currentStock").textContent =
+        product.stock + " units";
+
+    // Calculate Stock Preview
+    calculateUpdatedStock();
+
+    // Open Manage Stock Modal
+    const modal = bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("manageStockModal")
+    );
+
+    modal.show();
+}
+
+// Calculate Updated Stock
+
+function calculateUpdatedStock() {
+    const productId = Number(document.getElementById("stockProductId").value);
+    const operation = document.getElementById("stockOperation").value;
+    const quantity = Number(document.getElementById("stockQuantity").value);
+    const reason = document.getElementById("stockReason").value;
+    const updatedStock = document.getElementById("updatedStock");
+    const stockError = document.getElementById("stockAdjustmentError");
+    const updateStockBtn = document.getElementById("updateStockBtn");
+
+    const product = products.find(product =>
+        Number(product.id) === productId
+    );
+
+    // Reset Stock Preview
+    stockError.textContent = "";
+    updatedStock.classList.remove("invalid-stock");
+    updateStockBtn.disabled = true;
+
+    // Validate Product
+    if (!product) {
+        updatedStock.textContent = "0 units";
+        stockError.textContent = "Product not found!";
+        return;
+    }
+
+    // Validate Stock Operation
+    if (!["add", "remove"].includes(operation)) {
+        updatedStock.textContent = product.stock + " units";
+        stockError.textContent = "Invalid stock operation!";
+        return;
+    }
+
+    // Validate Stock Quantity
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+        updatedStock.textContent = product.stock + " units";
+        return;
+    }
+
+    // Calculate New Stock Quantity
+    const newStock = operation === "add"
+        ? product.stock + quantity
+        : product.stock - quantity;
+
+    updatedStock.textContent = newStock + " units";
+
+    // Prevent Invalid Stock
+    if (newStock < 0 || !Number.isSafeInteger(newStock)) {
+        stockError.textContent = "Invalid or insufficient stock quantity!";
+        updatedStock.classList.add("invalid-stock");
+        return;
+    }
+
+    // Enable Update Stock Button
+    updateStockBtn.disabled = !reason;
+}
+
+// Update Product Stock
+
+function updateProductStock(event) {
+    event.preventDefault();
+
+    const productId = Number(document.getElementById("stockProductId").value);
+    const operation = document.getElementById("stockOperation").value;
+    const quantity = Number(document.getElementById("stockQuantity").value);
+    const reason = document.getElementById("stockReason").value;
+    const updateStockBtn = document.getElementById("updateStockBtn");
+
+    // Prevent Multiple Stock Adjustments
+    if (updateStockBtn.disabled) return;
+
+    // Validate Product ID
+    if (!Number.isSafeInteger(productId) || productId <= 0) {
+        alert("Invalid product ID!");
+        return;
+    }
+
+    // Validate Stock Operation
+    if (!["add", "remove"].includes(operation)) {
+        alert("Invalid stock operation!");
+        return;
+    }
+
+    // Validate Stock Quantity
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+        alert("Please enter a valid stock quantity!");
+        return;
+    }
+
+    // Validate Stock Adjustment Reason
+    const validReasons = [
+        "Restocking",
+        "Damaged Items",
+        "Expired Items",
+        "Inventory Correction",
+        "Other"
+    ];
+
+    if (!validReasons.includes(reason)) {
+        alert("Please select a valid adjustment reason!");
+        return;
+    }
+
+    updateStockBtn.disabled = true;
+
+    try {
+        const currentProducts = getProducts();
+
+        // Find Selected Product
+        const productIndex = currentProducts.findIndex(product =>
+            Number(product.id) === productId
+        );
+
+        if (productIndex === -1) {
+            alert("Product not found!");
+            updateStockBtn.disabled = false;
+            return;
+        }
+
+        const product = currentProducts[productIndex];
+        const previousStock = product.stock;
+
+        // Calculate New Stock
+        const newStock = operation === "add"
+            ? previousStock + quantity
+            : previousStock - quantity;
+
+        // Prevent Invalid Stock
+        if (newStock < 0 || !Number.isSafeInteger(newStock)) {
+            products = currentProducts;
+            document.getElementById("currentStock").textContent =
+                previousStock + " units";
+
+            calculateUpdatedStock();
+            filterProducts();
+            updateProductStatistics(products);
+
+            alert("Invalid or insufficient stock quantity!");
+            return;
+        }
+
+        // Update Product Object
+        currentProducts[productIndex] = {
+            ...product,
+            stock: newStock
+        };
+
+        // Save Updated Product Data
+        saveProducts(currentProducts);
+        products = currentProducts;
+
+        // Save Stock Adjustment History
+        let historySaved = true;
+
+        try {
+            saveStockHistory({
+                productId: product.id,
+                productName: product.name,
+                operation: operation,
+                quantity: quantity,
+                previousStock: previousStock,
+                newStock: newStock,
+                reason: reason,
+                date: new Date().toISOString()
+            });
+        } catch (historyError) {
+            historySaved = false;
+            console.error("Unable to save stock history!", historyError);
+        }
+
+        // Update Product Interface
+        filterProducts();
+        updateProductStatistics(products);
+
+        // Close Manage Stock Modal
+        const modal = bootstrap.Modal.getInstance(
+            document.getElementById("manageStockModal")
+        );
+
+        if (modal) {
+            modal.hide();
+        }
+
+        // Reset Stock Form
+        document.getElementById("manageStockForm").reset();
+        document.getElementById("stockProductId").value = "";
+
+        console.log(
+            "Stock updated successfully:",
+            currentProducts[productIndex]
+        );
+
+        if (historySaved) {
+            alert("Product stock updated successfully!");
+        } else {
+            alert("Stock updated, but adjustment history could not be saved.");
+        }
+    } catch (error) {
+        console.error("Unable to update product stock!", error);
+        alert("Unable to complete stock adjustment. Please refresh and check.");
+        calculateUpdatedStock();
+    }
+}
+
+// Save Stock Adjustment History
+
+function saveStockHistory(adjustment) {
+    const history = JSON.parse(
+        localStorage.getItem("grillMasterStockHistory") || "[]"
+    );
+
+    // Validate Stock History
+    if (!Array.isArray(history)) {
+        throw new Error("Invalid stock history data!");
+    }
+
+    // Add Stock Adjustment Record
+    history.push(adjustment);
+
+    // Save Stock History
+    localStorage.setItem(
+        "grillMasterStockHistory",
+        JSON.stringify(history)
+    );
+}
+
 // Initialize Product Management
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -631,6 +898,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const editProductForm = document.getElementById("editProductForm");
     const productsTableBody = document.getElementById("productsTableBody");
     const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+    const manageStockForm = document.getElementById("manageStockForm");
+    const stockOperation = document.getElementById("stockOperation");
+    const stockQuantity = document.getElementById("stockQuantity");
+    const stockReason = document.getElementById("stockReason");
 
     // Sidebar Toggle
     if (menuToggle) {
@@ -702,6 +973,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const viewButton = event.target.closest(".view-product-btn");
             const editButton = event.target.closest(".edit-product-btn");
             const deleteButton = event.target.closest(".delete-product-btn");
+            const stockButton = event.target.closest(".manage-stock-btn");
 
             // View Product Button
             if (viewButton) {
@@ -717,6 +989,11 @@ document.addEventListener("DOMContentLoaded", function () {
             if (deleteButton) {
                 openDeleteProductModal(deleteButton.dataset.id);
             }
+
+            // Manage Stock Button
+            if (stockButton) {
+                openManageStockModal(stockButton.dataset.id);
+            }
         });
     }
 
@@ -728,6 +1005,26 @@ document.addEventListener("DOMContentLoaded", function () {
     // Confirm Delete Product
     if (confirmDeleteBtn) {
         confirmDeleteBtn.addEventListener("click", deleteProduct);
+    }
+
+    // Manage Stock Form
+    if (manageStockForm) {
+        manageStockForm.addEventListener("submit", updateProductStock);
+    }
+
+    // Stock Operation
+    if (stockOperation) {
+        stockOperation.addEventListener("change", calculateUpdatedStock);
+    }
+
+    // Stock Quantity
+    if (stockQuantity) {
+        stockQuantity.addEventListener("input", calculateUpdatedStock);
+    }
+
+    // Stock Adjustment Reason
+    if (stockReason) {
+        stockReason.addEventListener("change", calculateUpdatedStock);
     }
 
     // Initialize Product Data

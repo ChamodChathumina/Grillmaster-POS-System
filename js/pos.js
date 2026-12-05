@@ -1,112 +1,6 @@
-
 // Grillmaster POS - Product Data
 
-const products = [
-    {
-        id: 1,
-        name: "Classic Beef Burger",
-        category: "Burgers",
-        price: 1250,
-        image: "assets/img/Classic Beef  Burger.png",
-        stock: 25
-    },
-    {
-        id: 2,
-        name: "Crispy Chicken Burger",
-        category: "Burgers",
-        price: 950,
-        image: "assets/img/Crispy Chicken Burger.png",
-        stock: 30
-    },
-    {
-        id: 3,
-        name: "Double Cheese Burger",
-        category: "Burgers",
-        price: 1650,
-        image: "assets/img/Double Cheese Burger.png",
-        stock: 18
-    },
-    {
-        id: 4,
-        name: "French Fries",
-        category: "Fries",
-        price: 450,
-        image: "assets/img/French fries.png",
-        stock: 40
-    },
-    {
-        id: 5,
-        name: "Loaded Cheese Fries",
-        category: "Fries",
-        price: 750,
-        image: "assets/img/Loaded Cheese Fries with Bacon and Herbs.png",
-        stock: 20
-    },
-    {
-        id: 6,
-        name: "Classic Cola",
-        category: "Drinks",
-        price: 250,
-        image: "assets/img/Coca Cola.png",
-        stock: 50
-    },
-    {
-        id: 7,
-        name: "Fanta",
-        category: "Drinks",
-        price: 250,
-        image: "assets/img/Fanta.png",
-        stock: 50
-    },
-    {
-        id: 8,
-        name: "Sprite",
-        category: "Drinks",
-        price: 250,
-        image: "assets/img/Sprite.png",
-        stock: 50
-    },
-    {
-        id: 9,
-        name: "Chocolate Milkshake",
-        category: "Drinks",
-        price: 850,
-        image: "assets/img/Chocolate Milkshake.png",
-        stock: 15
-    },
-    {
-        id: 10,
-        name: "Vanilla Milkshake",
-        category: "Drinks",
-        price: 650,
-        image: "assets/img/Vanilla Milkshake.png",
-        stock: 20
-    },
-    {
-        id: 11,
-        name: "Strawberry Milkshake",
-        category: "Drinks",
-        price: 950,
-        image: "assets/img/Strawberry Milkshake with Whipped Cream.png",
-        stock: 25
-    },
-    {
-        id: 12,
-        name: "Classic Beef Burger Combo Feast",
-        category: "Combos",
-        price: 2000,
-        image: "assets/img/Classic Beef Burger Combo Feast.png",
-        stock: 25
-    },
-    {
-        id: 13,
-        name: "Crispy Chicken Burger Combo Feast",
-        category: "Combos",
-        price: 1700,
-        image: "assets/img/Crispy Chicken Burger Combo.png",
-        stock: 25
-    }
-];
+let products = [];
 
 // Grillmaster POS - Customer Data
 
@@ -147,6 +41,73 @@ let payableAmount = 0;
 let paymentProcessing = false;
 let lastCompletedOrder = null;
 
+// Load Product Data
+
+function loadProductData() {
+    products = getProducts();
+    filterProducts();
+}
+
+// Validate Cart Inventory
+
+function validateCartInventory(productList) {
+    for (const item of cart) {
+        const product = productList.find(product =>
+            Number(product.id) === Number(item.id)
+        );
+        if (!product) {
+            throw new Error(item.name + " is no longer available!");
+        }
+        if (!Number.isSafeInteger(item.quantity) || item.quantity <= 0) {
+            throw new Error("Invalid product quantity!");
+        }
+        if (item.quantity > product.stock) {
+            throw new Error("Insufficient stock for " + item.name);
+        }
+        if (item.price !== product.price) {
+            throw new Error("Price changed for " + item.name + ". Please review your order.");
+        }
+    }
+}
+
+// Synchronize Cart Inventory
+
+function synchronizeCartInventory() {
+    products = getProducts();
+    cart = cart.flatMap(item => {
+        const product = products.find(product =>
+            Number(product.id) === Number(item.id)
+        );
+        if (!product || product.stock <= 0) {
+            return [];
+        }
+        return [{
+            ...product,
+            quantity: Math.min(item.quantity, product.stock)
+        }];
+    });
+    filterProducts();
+    displayCart();
+}
+
+// Prepare Updated Inventory
+
+function prepareUpdatedInventory(productList) {
+    validateCartInventory(productList);
+    return productList.map(product => {
+        const soldItem = cart.find(item =>
+            Number(item.id) === Number(product.id)
+        );
+        if (!soldItem) {
+            return product;
+        }
+        return {
+            ...product,
+            stock: product.stock - soldItem.quantity
+        };
+    });
+}
+
 // Display Products
 
 function displayProducts(productList = products) {
@@ -167,27 +128,27 @@ function displayProducts(productList = products) {
         productCards += `
             <div class="product-card">
                 <div class="product-image">
-                    <img src="${product.image}"
-                         alt="${product.name}"
+                    <img src="${escapeHTML(product.image)}"
+                         alt="${escapeHTML(product.name)}"
                          loading="lazy">
                 </div>
                 <div class="product-details">
                     <div class="product-meta">
                         <span class="product-category">
-                            ${product.category}
+                            ${escapeHTML(product.category)}
                         </span>
                         <span class="stock-status ${product.stock > 0 ? "in-stock" : "out-of-stock"}">
                             <i class="bi bi-circle-fill"></i>
                             ${product.stock > 0 ? "In Stock" : "Out of Stock"}
                         </span>
                     </div>
-                    <h3>${product.name}</h3>
+                    <h3>${escapeHTML(product.name)}</h3>
                     <div class="product-price">
                         ${formatCurrency(product.price)}
                     </div>
                     <button type="button"
                         class="add-to-cart-btn"
-                        data-id="${product.id}"
+                        data-id="${Number(product.id)}"
                         ${product.stock <= 0 ? "disabled" : ""}>
                         <i class="bi bi-plus-lg"></i>
                         Add to Order
@@ -221,22 +182,36 @@ function filterProducts() {
 // Add Product To Cart
 
 function addToCart(productId) {
-    const product = products.find(item => item.id === productId);
-    if (!product || product.stock <= 0) return;
-    const existingItem = cart.find(item => item.id === productId);
-    if (existingItem) {
-        if (existingItem.quantity >= product.stock) {
-            alert("Not enough stock available!");
+    if (paymentProcessing) return;
+    try {
+        synchronizeCartInventory();
+        const product = products.find(item =>
+            Number(item.id) === Number(productId)
+        );
+        if (!product || product.stock <= 0) {
+            alert("This product is out of stock!");
             return;
         }
-        existingItem.quantity++;
-    } else {
-        cart.push({
-            ...product,
-            quantity: 1
-        });
+        const existingItem = cart.find(item =>
+            Number(item.id) === Number(productId)
+        );
+        if (existingItem) {
+            if (existingItem.quantity >= product.stock) {
+                alert("Not enough stock available!");
+                return;
+            }
+            existingItem.quantity++;
+        } else {
+            cart.push({
+                ...product,
+                quantity: 1
+            });
+        }
+        displayCart();
+    } catch (error) {
+        console.error("Unable to load product inventory!", error);
+        alert("Unable to load product inventory.");
     }
-    displayCart();
 }
 
 // Increase Product Quantity
@@ -248,12 +223,17 @@ function increaseQuantity(productId) {
 // Decrease Product Quantity
 
 function decreaseQuantity(productId) {
-    const item = cart.find(item => item.id === productId);
+    if (paymentProcessing) return;
+    const item = cart.find(item =>
+        Number(item.id) === Number(productId)
+    );
     if (!item) return;
     if (item.quantity > 1) {
         item.quantity--;
     } else {
-        cart = cart.filter(item => item.id !== productId);
+        cart = cart.filter(item =>
+            Number(item.id) !== Number(productId)
+        );
     }
     displayCart();
 }
@@ -261,7 +241,10 @@ function decreaseQuantity(productId) {
 // Remove Product from Cart
 
 function removeFromCart(productId) {
-    cart = cart.filter(item => item.id !== productId);
+    if (paymentProcessing) return;
+    cart = cart.filter(item =>
+        Number(item.id) !== Number(productId)
+    );
     displayCart();
 }
 
@@ -297,16 +280,16 @@ function displayCart() {
     cart.forEach(item => {
         cartHTML += `
             <div class="cart-item">
-                <img src="${item.image}"
-                     alt="${item.name}"
+                <img src="${escapeHTML(item.image)}"
+                     alt="${escapeHTML(item.name)}"
                      class="cart-item-image">
                 <div class="cart-item-details">
-                    <h4>${item.name}</h4>
+                    <h4>${escapeHTML(item.name)}</h4>
                     <p>${formatCurrency(item.price)}</p>
                     <div class="quantity-controls">
                         <button type="button"
                             class="quantity-btn decrease-btn"
-                            data-id="${item.id}"
+                            data-id="${Number(item.id)}"
                             aria-label="Decrease quantity">
                             <i class="bi bi-dash"></i>
                         </button>
@@ -315,7 +298,7 @@ function displayCart() {
                         </span>
                         <button type="button"
                             class="quantity-btn increase-btn"
-                            data-id="${item.id}"
+                            data-id="${Number(item.id)}"
                             aria-label="Increase quantity"
                             ${item.quantity >= item.stock ? "disabled" : ""}>
                             <i class="bi bi-plus"></i>
@@ -328,7 +311,7 @@ function displayCart() {
                     </div>
                     <button type="button"
                         class="remove-item-btn"
-                        data-id="${item.id}"
+                        data-id="${Number(item.id)}"
                         aria-label="Remove product">
                         <i class="bi bi-trash3"></i>
                     </button>
@@ -418,7 +401,7 @@ function resetDiscount() {
 // Clear Current Order
 
 function clearOrder() {
-    if (cart.length === 0) return;
+    if (cart.length === 0 || paymentProcessing) return;
     if (confirm("Are you sure you want to clear this order?")) {
         cart = [];
         resetDiscount();
@@ -486,13 +469,13 @@ function displayCustomerInfo() {
         .join("");
     customerInfo.innerHTML = `
         <div class="customer-avatar registered-avatar">
-            ${initials}
+            ${escapeHTML(initials)}
         </div>
         <div class="customer-details">
-            <h4>${selectedCustomer.name}</h4>
+            <h4>${escapeHTML(selectedCustomer.name)}</h4>
             <p>
                 <i class="bi bi-telephone"></i>
-                ${selectedCustomer.phone}
+                ${escapeHTML(selectedCustomer.phone)}
             </p>
             <span class="customer-status">
                 Registered Customer
@@ -505,6 +488,22 @@ function displayCustomerInfo() {
 
 function openPaymentModal() {
     if (cart.length === 0 || paymentProcessing) return;
+
+    // Validate Current Inventory
+    try {
+        const currentProducts = getProducts();
+        validateCartInventory(currentProducts);
+    } catch (error) {
+        alert(error.message);
+        try {
+            synchronizeCartInventory();
+        } catch (syncError) {
+            console.error("Unable to synchronize inventory!", syncError);
+        }
+        return;
+    }
+
+    // Validate Required HTML Elements
     const requiredIds = [
         "paymentModal",
         "paymentTotal",
@@ -531,6 +530,8 @@ function openPaymentModal() {
         alert("Bootstrap JavaScript is not loaded!");
         return;
     }
+
+    // Calculate Payable Amount
     const subtotal = calculateSubtotal();
     const discount = calculateDiscount(subtotal);
     payableAmount = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
@@ -538,6 +539,8 @@ function openPaymentModal() {
         formatCurrency(payableAmount);
     document.getElementById("cashReceived").value = "";
     selectPaymentMethod("cash");
+
+    // Display Payment Modal
     const paymentModal = bootstrap.Modal.getOrCreateInstance(
         document.getElementById("paymentModal")
     );
@@ -575,11 +578,15 @@ function calculatePaymentBalance() {
     const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
     if (!cashInput || !paymentBalance || !balanceLabel ||
         !paymentError || !confirmPaymentBtn) return;
+
+    // Card Payment
     if (selectedPaymentMethod === "card") {
         confirmPaymentBtn.disabled = paymentProcessing || cart.length === 0;
         paymentError.textContent = "";
         return;
     }
+
+    // Cash Payment
     const cashReceived = Number(cashInput.value);
     const validCash =
         (cashInput.value.trim() !== "" || payableAmount === 0) &&
@@ -649,17 +656,27 @@ function confirmPayment() {
         calculatePaymentBalance();
         return;
     }
+
+    // Prevent Multiple Payments
     paymentProcessing = true;
     confirmPaymentBtn.disabled = true;
 
-    // Save Order Before Reset
+    // Save Order and Update Inventory
     try {
         saveCompletedOrder();
     } catch (error) {
-        console.error("Unable to save order!", error);
-        alert("Order could not be saved. Please try again.");
+        console.error("Unable to complete order!", error);
+        alert(error.message || "Unable to complete order.");
         paymentProcessing = false;
-        calculatePaymentBalance();
+        const modal = bootstrap.Modal.getOrCreateInstance(
+            paymentModalElement
+        );
+        modal.hide();
+        try {
+            synchronizeCartInventory();
+        } catch (syncError) {
+            console.error("Unable to synchronize inventory!", syncError);
+        }
         return;
     }
 
@@ -708,6 +725,9 @@ function resetAfterPayment() {
     resetDiscount();
     resetCustomer();
     displayCart();
+
+    // Refresh Product Inventory
+    filterProducts();
 }
 
 // Get Saved Orders
@@ -745,11 +765,19 @@ function generateOrderId(orders) {
 
 function saveCompletedOrder() {
     const orders = getSavedOrders();
+    const currentProducts = getProducts();
+
+    // Validate and Prepare Inventory
+    const updatedProducts = prepareUpdatedInventory(currentProducts);
+
+    // Calculate Order Details
     const subtotal = calculateSubtotal();
     const discount = calculateDiscount(subtotal);
     const cashReceived = selectedPaymentMethod === "cash"
         ? Number(document.getElementById("cashReceived").value)
         : payableAmount;
+
+    // Create Order Object
     const order = {
         id: generateOrderId(orders),
         date: new Date().toISOString(),
@@ -778,22 +806,53 @@ function saveCompletedOrder() {
             : 0,
         status: "Completed"
     };
-    orders.push(order);
-    localStorage.setItem(
-        "grillMasterOrders",
-        JSON.stringify(orders)
-    );
+
+    // Prepare Updated Order Data
+    const updatedOrders = [...orders, order];
+    const orderData = JSON.stringify(updatedOrders);
+
+    // Save Updated Product Inventory
+    saveProducts(updatedProducts);
+
+    // Save Completed Order
+    try {
+        localStorage.setItem(
+            "grillMasterOrders",
+            orderData
+        );
+    } catch (error) {
+
+        // Restore Inventory if Order Saving Fails
+        try {
+            saveProducts(currentProducts);
+        } catch (rollbackError) {
+            console.error("Inventory restoration failed!", rollbackError);
+            throw new Error(
+                "Inventory restoration failed. Check inventory before retrying."
+            );
+        }
+        throw error;
+    }
+
+    // Update Global Product Data
+    products = updatedProducts;
     lastCompletedOrder = order;
+
     console.log("Order saved successfully:", order.id);
+    console.log("Product inventory updated successfully!");
+
     return order;
 }
 
 // Escape HTML
 
 function escapeHTML(value) {
-    const element = document.createElement("div");
-    element.textContent = String(value);
-    return element.innerHTML;
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
 // Generate Receipt
@@ -801,6 +860,8 @@ function escapeHTML(value) {
 function generateReceipt(order) {
     const receiptContent = document.getElementById("receiptContent");
     if (!receiptContent || !order) return;
+
+    // Generate Receipt Items
     let receiptItems = "";
     order.items.forEach(item => {
         receiptItems += `
@@ -816,6 +877,8 @@ function generateReceipt(order) {
         `;
     });
     const orderDate = new Date(order.date).toLocaleString("en-LK");
+
+    // Generate Receipt Content
     receiptContent.innerHTML = `
         <div class="receipt-header">
             <h1>Grill<span>Master</span></h1>
@@ -1069,7 +1132,6 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             updateOrderSummary();
         });
-
         discountValue.addEventListener("input", function () {
             if (Number(this.value) < 0) {
                 this.value = 0;
@@ -1138,10 +1200,31 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Initialize Products and Cart
-    displayProducts();
-    displayCart();
-    displayCustomers();
-    displayCustomerInfo();
+    try {
+        loadProductData();
+        displayCart();
+        displayCustomers();
+        displayCustomerInfo();
+        console.log("GrillMaster POS initialized successfully!");
+    } catch (error) {
+        console.error("Unable to initialize POS Terminal!", error);
+        alert("Unable to load saved product inventory.");
+    }
 
-    console.log("GrillMaster POS initialized successfully!");
+    // Synchronize Product Inventory
+    window.addEventListener("storage", function (event) {
+        if (event.key !== PRODUCT_STORAGE_KEY || paymentProcessing) {
+            return;
+        }
+        const paymentModal = document.getElementById("paymentModal");
+        if (paymentModal && paymentModal.classList.contains("show")) {
+            return;
+        }
+        try {
+            synchronizeCartInventory();
+            console.log("Product inventory synchronized!");
+        } catch (error) {
+            console.error("Unable to synchronize inventory!", error);
+        }
+    });
 });

@@ -914,3 +914,219 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* Manage Stock Button */
+
+.manage-stock-btn {
+    background: rgba(132, 204, 22, 0.1);
+    color: #84cc16;
+}
+
+/* Stock Product Information */
+
+.stock-product-info {
+    margin-bottom: 20px;
+}
+.stock-product-info h4 {
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+.stock-product-info span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Stock Summary Card */
+
+.stock-summary-card {
+    background: #202934;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 20px;
+}
+.stock-summary-card span {
+    color: var(--muted);
+    font-size: 12px;
+}
+.stock-summary-card h3 {
+    color: var(--primary);
+    font-size: 26px;
+    font-weight: 700;
+    margin: 10px 0 0;
+}
+.stock-summary-card:last-child {
+    margin-bottom: 0;
+}
+
+/* Stock Adjustment Error */
+
+#stockAdjustmentError {
+    display: block;
+    color: #ef4444;
+    font-size: 12px;
+    margin-top: 8px;
+}
+#updatedStock.invalid-stock {
+    color: #ef4444;
+}
+
+/* Disabled Update Stock Button */
+
+#updateStockBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Product Table Width */
+
+.products-table {
+    min-width: 980px;
+}
+/* Tablet Responsive Design */
+
+@media (max-width: 1200px) {
+    .product-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Small Tablet Responsive Design */
+
+@media (max-width: 992px) {
+    .products-content {
+        padding: 20px;
+    }
+    .product-management-panel {
+        padding: 20px;
+    }
+    .product-filters {
+        flex-wrap: wrap;
+    }
+    .product-search-box {
+        flex-basis: 100%;
+    }
+    .product-filter-group {
+        width: 100%;
+    }
+    .product-filter-group select {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+/* Mobile Responsive Design */
+
+@media (max-width: 576px) {
+    .products-content {
+        padding: 15px;
+    }
+    .products-page-heading {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    .products-page-heading h1 {
+        font-size: 24px;
+    }
+    .products-page-heading p {
+        font-size: 12px;
+    }
+    .add-product-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .product-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+    .product-stat-card {
+        padding: 14px;
+    }
+    .product-stat-header {
+        gap: 6px;
+    }
+    .product-stat-header span {
+        font-size: 11px;
+    }
+    .product-stat-card h2 {
+        font-size: 24px;
+    }
+    .product-stat-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 15px;
+    }
+    .product-stat-description {
+        font-size: 10px;
+    }
+    .product-management-panel {
+        padding: 15px;
+    }
+    .product-search-box {
+        min-width: 0;
+        width: 100%;
+    }
+    .product-filter-group {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .product-filter-group select {
+        flex: auto;
+        width: 100%;
+    }
+    .reset-filters-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .products-table {
+        min-width: 980px;
+    }
+    .table-responsive {
+        overflow-x: auto;
+    }
+    .product-form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+    .product-modal .modal-header,
+    .product-modal .modal-body,
+    .product-modal .modal-footer {
+        padding: 16px;
+    }
+    .view-product-overview {
+        flex-direction: column;
+        text-align: center;
+    }
+    .view-product-stock-grid {
+        grid-template-columns: 1fr;
+    }
+    .stock-summary-card {
+        padding: 15px;
+    }
+    .stock-summary-card h3 {
+        font-size: 23px;
+    }
+    .delete-product-preview {
+        padding: 12px;
+    }
+}
+
+/* Extra Small Mobile Devices */
+
+@media (max-width: 360px) {
+    .product-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    .products-content {
+        padding: 10px;
+    }
+    .product-management-panel {
+        padding: 12px;
+    }
+}
