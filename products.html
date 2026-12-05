@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -149,18 +148,43 @@
                     <p class="product-stat-description stock-red">Unavailable products</p>
                 </div>
             </div>
+
             <!-- Product Management Section -->
             <section class="product-management-panel">
                 <div class="product-panel-heading">
                     <h2>All Products</h2>
                     <p>View and manage your available products.</p>
                 </div>
+                <!-- Product Table -->
+                <div class="table-responsive">
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <!-- Products generated using JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Product Table Footer -->
+                <div class="products-table-footer">
+                    <span id="productsCount">Showing 0 products</span>
+                </div>
             </section>
-        </section>
+
     </main>
-    <!-- JavaScript Libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/products.js"></script>
+<!-- JavaScript Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/product-data.js"></script>
+<script src="js/products.js"></script>
 </body>
 
 </html>
