@@ -212,6 +212,118 @@ function resetFilters() {
     displayProducts();
 }
 
+// Open Add Product Modal
+
+function openAddProductModal() {
+    const addProductForm = document.getElementById("addProductForm");
+    const addProductModal = document.getElementById("addProductModal");
+
+    addProductForm.reset();
+
+    const modal = bootstrap.Modal.getOrCreateInstance(addProductModal);
+    modal.show();
+}
+
+// Generate Product ID
+
+function generateProductId(productList) {
+    const highestId = productList.reduce((highest, product) => {
+        return Math.max(highest, Number(product.id));
+    }, 0);
+
+    const lastId = Number(localStorage.getItem("grillMasterLastProductId")) || 0;
+    const newId = Math.max(highestId, lastId) + 1;
+
+    localStorage.setItem("grillMasterLastProductId", String(newId));
+
+    return newId;
+}
+
+// Add New Product
+
+function addProduct(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("productName").value.trim();
+    const category = document.getElementById("productCategory").value;
+    const price = Number(document.getElementById("productPrice").value);
+    const stock = Number(document.getElementById("productStock").value);
+    const image = document.getElementById("productImage").value.trim();
+
+    // Validate Product Details
+    if (!name || !["Burgers", "Fries", "Drinks", "Combos"].includes(category)) {
+        alert("Please enter valid product details!");
+        return;
+    }
+
+    if (!Number.isFinite(price) || price <= 0) {
+        alert("Please enter a valid product price!");
+        return;
+    }
+
+    if (!Number.isSafeInteger(stock) || stock < 0) {
+        alert("Please enter a valid stock quantity!");
+        return;
+    }
+
+    // Validate Product Image Path
+    if (image && !/^assets\/img\/[^<>:"\\]+$/i.test(image)) {
+        alert("Please enter a valid image path from assets/img!");
+        return;
+    }
+
+    try {
+        const currentProducts = getProducts();
+
+        // Check Duplicate Product
+        const duplicateProduct = currentProducts.some(product =>
+            product.name.toLowerCase() === name.toLowerCase()
+        );
+
+        if (duplicateProduct) {
+            alert("This product already exists!");
+            return;
+        }
+
+        // Create Product Object
+        const newProduct = {
+            id: generateProductId(currentProducts),
+            name: name,
+            category: category,
+            price: price,
+            stock: stock,
+            image: image || "assets/img/logo.png"
+        };
+
+        // Save Product Data
+        const updatedProducts = [...currentProducts, newProduct];
+
+        saveProducts(updatedProducts);
+        products = updatedProducts;
+
+        // Update Product Interface
+        resetFilters();
+        updateProductStatistics(products);
+
+        // Close Add Product Modal
+        const modal = bootstrap.Modal.getInstance(
+            document.getElementById("addProductModal")
+        );
+
+        if (modal) {
+            modal.hide();
+        }
+
+        document.getElementById("addProductForm").reset();
+
+        console.log("Product added successfully:", newProduct);
+        alert("Product added successfully!");
+    } catch (error) {
+        console.error("Unable to add product!", error);
+        alert("Unable to save product data.");
+    }
+}
+
 // Initialize Product Management
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -275,6 +387,13 @@ document.addEventListener("DOMContentLoaded", function () {
     if (resetFiltersBtn) {
         resetFiltersBtn.addEventListener("click", resetFilters);
     }
+
+// Add Product Modal
+document.getElementById("addProductBtn").addEventListener("click", openAddProductModal);
+
+// Add Product Form
+document.getElementById("addProductForm").addEventListener("submit", addProduct);
+
 
     // Initialize Product Data
 
