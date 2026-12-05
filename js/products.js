@@ -23,7 +23,6 @@ function updateProductStatistics(productList) {
     document.getElementById("outOfStockProducts").textContent = outOfStockProducts;
 }
 
-
 // Global Variables
 
 let products = [];
@@ -156,12 +155,72 @@ function displayProducts(productList = products) {
         "Showing " + productList.length + " of " + products.length + " products";
 }
 
+// Product Search and Filtering
+
+function filterProducts() {
+    const productSearch = document.getElementById("productSearch");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const stockFilter = document.getElementById("stockFilter");
+
+    if (!productSearch || !categoryFilter || !stockFilter) return;
+
+    const searchValue = productSearch.value.trim().toLowerCase();
+    const selectedCategory = categoryFilter.value;
+    const selectedStock = stockFilter.value;
+
+    const filteredProducts = products.filter(product => {
+        const productId = "prd-" + String(product.id).padStart(3, "0");
+
+        // Match Product Search
+        const matchesSearch =
+            product.name.toLowerCase().includes(searchValue) ||
+            productId.includes(searchValue);
+
+        // Match Product Category
+        const matchesCategory =
+            selectedCategory === "All" ||
+            product.category === selectedCategory;
+
+        // Match Product Stock Status
+        const matchesStock =
+            selectedStock === "All" ||
+            getStockStatus(product.stock).className === selectedStock;
+
+        return matchesSearch && matchesCategory && matchesStock;
+    });
+
+    displayProducts(filteredProducts);
+}
+
+// Reset Product Filters
+
+function resetFilters() {
+    const productSearch = document.getElementById("productSearch");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const stockFilter = document.getElementById("stockFilter");
+
+    if (productSearch) {
+        productSearch.value = "";
+    }
+    if (categoryFilter) {
+        categoryFilter.value = "All";
+    }
+    if (stockFilter) {
+        stockFilter.value = "All";
+    }
+
+    displayProducts();
+}
 
 // Initialize Product Management
 
 document.addEventListener("DOMContentLoaded", function () {
     const menuToggle = document.getElementById("menuToggle");
     const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const productSearch = document.getElementById("productSearch");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const stockFilter = document.getElementById("stockFilter");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
 
     // Sidebar Toggle
     if (menuToggle) {
@@ -196,6 +255,26 @@ document.addEventListener("DOMContentLoaded", function () {
             document.body.classList.remove("sidebar-open");
         }
     });
+
+    // Product Search
+    if (productSearch) {
+        productSearch.addEventListener("input", filterProducts);
+    }
+
+    // Category Filtering
+    if (categoryFilter) {
+        categoryFilter.addEventListener("change", filterProducts);
+    }
+
+    // Stock Filtering
+    if (stockFilter) {
+        stockFilter.addEventListener("change", filterProducts);
+    }
+
+    // Reset Filters
+    if (resetFiltersBtn) {
+        resetFiltersBtn.addEventListener("click", resetFilters);
+    }
 
     // Initialize Product Data
 
