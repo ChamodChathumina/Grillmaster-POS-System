@@ -1,0 +1,66 @@
+
+/* Product Management Content */
+
+.products-content {
+    padding: 30px;
+}
+
+/* Page Heading */
+
+.products-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+/* Add Product Button */
+
+.add-product-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--primary);
+    color: #0b1017;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.add-product-btn:hover {
+    background: #a3e635;
+    transform: translateY(-2px);
+}
+
+.add-product-btn:active {
+    transform: scale(0.97);
+}
+
+/* Product Management Panel */
+
+.product-management-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+}
+
+.product-panel-heading h2 {
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.product-panel-heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+}
