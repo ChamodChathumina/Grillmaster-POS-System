@@ -1,0 +1,548 @@
+
+/* Reports Content */
+
+.reports-content {
+    padding: 30px;
+}
+
+/* Page Heading */
+
+.reports-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.export-report-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    background: var(--primary, #84cc16);
+    color: #10170a;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: 0.25s ease;
+}
+
+.export-report-btn:hover {
+    background: #a3e635;
+    transform: translateY(-2px);
+}
+
+.export-report-btn:active {
+    transform: scale(0.97);
+}
+
+/* Report Filters */
+
+.report-filter-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+    background: var(--surface, #141b24);
+    border: 1px solid var(--border, #29323e);
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+.report-filter-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.report-filter-info > i {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(132, 204, 22, 0.12);
+    color: #84cc16;
+    border-radius: 10px;
+    font-size: 19px;
+}
+
+.report-filter-info h4 {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 5px;
+}
+
+.report-filter-info p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin: 0;
+}
+
+.report-filter-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.report-filter-controls select,
+.report-filter-controls input {
+    background: #0b1017;
+    color: #ffffff;
+    border: 1px solid #29323e;
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 13px;
+    outline: none;
+    color-scheme: dark;
+}
+
+.report-filter-controls select:focus,
+.report-filter-controls input:focus {
+    border-color: #84cc16;
+}
+
+.custom-date-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.custom-date-range[hidden] {
+    display: none;
+}
+
+.refresh-report-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 15px;
+    background: #202934;
+    color: #ffffff;
+    border: 1px solid #29323e;
+    border-radius: 8px;
+    font-size: 13px;
+    transition: 0.2s ease;
+}
+
+.refresh-report-btn:hover {
+    color: #84cc16;
+    border-color: #84cc16;
+}
+
+/* Report Statistics */
+
+.report-stats-grid .product-stat-card h2 {
+    font-size: clamp(19px, 1.7vw, 28px);
+    overflow-wrap: anywhere;
+}
+
+.report-green {
+    background: rgba(132, 204, 22, 0.12);
+    color: #84cc16;
+}
+
+.report-purple {
+    background: rgba(167, 139, 250, 0.12);
+    color: #a78bfa;
+}
+
+.report-blue {
+    background: rgba(96, 165, 250, 0.12);
+    color: #60a5fa;
+}
+
+.report-orange {
+    background: rgba(245, 158, 11, 0.12);
+    color: #f59e0b;
+}
+
+/* Report Panels */
+
+.report-panel {
+    min-width: 0;
+    padding: 24px;
+    background: var(--surface, #141b24);
+    border: 1px solid var(--border, #29323e);
+    border-radius: 14px;
+}
+
+.report-panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.report-panel-heading h2 {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 7px;
+}
+
+.report-panel-heading p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 0;
+}
+
+.report-heading-icon {
+    color: #84cc16;
+    font-size: 22px;
+}
+
+/* Charts */
+
+.report-charts-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: 25px;
+}
+
+.sales-chart-container {
+    position: relative;
+    width: 100%;
+    height: 310px;
+}
+
+.category-chart-container {
+    position: relative;
+    width: 100%;
+    height: 310px;
+}
+
+.chart-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.chart-label i {
+    color: #84cc16;
+    font-size: 9px;
+}
+
+.chart-unavailable {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #94a3b8;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* Summary Grid */
+
+.report-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-bottom: 25px;
+}
+
+/* Payment Methods */
+
+.payment-report-item {
+    padding: 18px 0;
+}
+
+.payment-report-item + .payment-report-item {
+    border-top: 1px solid #29323e;
+}
+
+.payment-report-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.payment-report-name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.payment-report-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.cash-icon {
+    background: rgba(132, 204, 22, 0.12);
+    color: #84cc16;
+}
+
+.card-icon {
+    background: rgba(96, 165, 250, 0.12);
+    color: #60a5fa;
+}
+
+.payment-report-name h4,
+.payment-report-value h4 {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 6px;
+}
+
+.payment-report-name p,
+.payment-report-value span {
+    color: #94a3b8;
+    font-size: 12px;
+    margin: 0;
+}
+
+.payment-report-value {
+    text-align: right;
+}
+
+.report-progress {
+    height: 8px;
+    background: #29323e;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.report-progress-fill {
+    width: 0;
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.6s ease;
+}
+
+.cash-progress {
+    background: #84cc16;
+}
+
+.card-progress {
+    background: #60a5fa;
+}
+
+/* Sales Summary */
+
+.sales-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #29323e;
+}
+
+.sales-summary-row span {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.sales-summary-row strong {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.sales-summary-row .discount-text {
+    color: #f59e0b;
+}
+
+.sales-summary-row .cancelled-text {
+    color: #ef4444;
+}
+
+.sales-summary-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-top: 20px;
+}
+
+.sales-summary-total span {
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.sales-summary-total h3 {
+    color: #84cc16;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* Best Selling Products */
+
+.report-products-table {
+    min-width: 750px;
+    margin-top: 0;
+}
+
+.report-product-rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: #202934;
+    color: #94a3b8;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.report-product-rank.first-rank {
+    background: rgba(245, 158, 11, 0.12);
+    color: #f59e0b;
+}
+
+.report-product-name {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.report-category-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #202934;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.report-product-quantity {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.report-product-revenue {
+    color: #84cc16;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.product-performance {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 130px;
+}
+
+.product-performance .report-progress {
+    flex: 1;
+    height: 6px;
+}
+
+.product-performance .report-progress-fill {
+    background: #84cc16;
+}
+
+.product-performance span {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.report-table-footer {
+    padding-top: 20px;
+    margin-top: 15px;
+    border-top: 1px solid #29323e;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 1200px) {
+    .report-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .reports-content {
+        padding: 20px;
+    }
+    .report-summary-grid {
+        grid-template-columns: 1fr;
+    }
+    .report-panel {
+        padding: 18px;
+    }
+    .report-filter-controls {
+        width: 100%;
+    }
+    .report-filter-controls select {
+        flex: 1;
+    }
+    .sales-chart-container,
+    .category-chart-container {
+        height: 270px;
+    }
+}
+
+@media (max-width: 576px) {
+    .reports-content {
+        padding: 15px;
+    }
+    .reports-page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .export-report-btn {
+        width: 100%;
+    }
+    .report-filter-panel {
+        padding: 15px;
+    }
+    .custom-date-range {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    .custom-date-range input {
+        flex: 1;
+        min-width: 0;
+    }
+    .report-panel-heading h2 {
+        font-size: 16px;
+    }
+    .report-stats-grid .product-stat-card h2 {
+        font-size: 19px;
+    }
+    .payment-report-name h4,
+    .payment-report-value h4 {
+        font-size: 12px;
+    }
+    .sales-summary-total h3 {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 360px) {
+    .report-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}

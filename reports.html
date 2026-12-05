@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrillMaster POS | Reports</title>
+    <link rel="icon" href="assets/img/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/products.css">
+    <link rel="stylesheet" href="css/reports.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <img src="assets/img/logo.png" alt="GrillMaster Logo">
+            <div>
+                <h2>Grill<span>Master</span></h2>
+                <p>POS SYSTEM</p>
+            </div>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="pos.html">
+                <i class="bi bi-cart3"></i>
+                <span>POS Terminal</span>
+            </a>
+            <a href="products.html">
+                <i class="bi bi-box-seam"></i>
+                <span>Products</span>
+            </a>
+            <a href="customers.html">
+                <i class="bi bi-people"></i>
+                <span>Customers</span>
+            </a>
+            <a href="orders.html">
+                <i class="bi bi-receipt"></i>
+                <span>Orders</span>
+            </a>
+            <a href="reports.html" class="active">
+                <i class="bi bi-bar-chart-line"></i>
+                <span>Reports</span>
+            </a>
+            <a href="settings.html">
+                <i class="bi bi-gear"></i>
+                <span>Settings</span>
+            </a>
+            <a href="index.html">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            GrillMaster POS v1.0
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Search anything...">
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button type="button" class="notification-btn">
+                    <i class="bi bi-bell"></i>
+                </button>
+                <div class="admin-profile">
+                    <div class="admin-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="admin-info">
+                        <h4>Admin</h4>
+                        <p>Manager</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Reports Content -->
+        <section class="reports-content">
+
+            <!-- Page Heading -->
+            <div class="reports-page-heading">
+                <div class="page-heading">
+                    <p>Pages / Reports</p>
+                    <h1>Sales Reports</h1>
+                    <span>Monitor and analyze your business performance.</span>
+                </div>
+                <button type="button" class="export-report-btn" id="exportReportBtn">
+                    <i class="bi bi-download"></i>
+                    Export CSV
+                </button>
+            </div>
+
+            <!-- Report Filters -->
+            <div class="report-filter-panel">
+                <div class="report-filter-info">
+                    <i class="bi bi-calendar3"></i>
+                    <div>
+                        <h4>Report Period</h4>
+                        <p id="reportPeriodLabel">Last 7 Days</p>
+                    </div>
+                </div>
+                <div class="report-filter-controls">
+                    <select id="reportPeriod">
+                        <option value="today">Today</option>
+                        <option value="week" selected>Last 7 Days</option>
+                        <option value="month">This Month</option>
+                        <option value="all">All Time</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                    <div class="custom-date-range" id="customDateRange" hidden>
+                        <input type="date" id="startDate" aria-label="Start date">
+                        <span>to</span>
+                        <input type="date" id="endDate" aria-label="End date">
+                    </div>
+                    <button type="button" class="refresh-report-btn" id="refreshReportBtn">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Report Statistics -->
+            <div class="product-stats-grid report-stats-grid">
+                <div class="product-stat-card">
+                    <div class="product-stat-header">
+                        <span>Total Revenue</span>
+                        <div class="product-stat-icon report-green">
+                            <i class="bi bi-cash-stack"></i>
+                        </div>
+                    </div>
+                    <h2 id="reportRevenue">Rs. 0.00</h2>
+                    <p>Revenue from completed orders</p>
+                </div>
+                <div class="product-stat-card">
+                    <div class="product-stat-header">
+                        <span>Completed Orders</span>
+                        <div class="product-stat-icon report-purple">
+                            <i class="bi bi-bag-check"></i>
+                        </div>
+                    </div>
+                    <h2 id="reportCompletedOrders">0</h2>
+                    <p>Successfully completed orders</p>
+                </div>
+                <div class="product-stat-card">
+                    <div class="product-stat-header">
+                        <span>Average Order Value</span>
+                        <div class="product-stat-icon report-blue">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                    </div>
+                    <h2 id="reportAverageOrder">Rs. 0.00</h2>
+                    <p>Average revenue per order</p>
+                </div>
+                <div class="product-stat-card">
+                    <div class="product-stat-header">
+                        <span>Total Discounts</span>
+                        <div class="product-stat-icon report-orange">
+                            <i class="bi bi-tags"></i>
+                        </div>
+                    </div>
+                    <h2 id="reportDiscounts">Rs. 0.00</h2>
+                    <p>Discounts on completed orders</p>
+                </div>
+            </div>
+
+            <!-- Sales Overview -->
+            <div class="report-charts-grid">
+                <div class="report-panel sales-overview-panel">
+                    <div class="report-panel-heading">
+                        <div>
+                            <h2>Sales Overview</h2>
+                            <p>Revenue performance over time</p>
+                        </div>
+                        <span class="chart-label">
+                            <i class="bi bi-circle-fill"></i>
+                            Revenue
+                        </span>
+                    </div>
+                    <div class="sales-chart-container">
+                        <canvas id="salesReportChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Category Chart -->
+                <div class="report-panel">
+                    <div class="report-panel-heading">
+                        <div>
+                            <h2>Sales by Category</h2>
+                            <p>Gross item sales before discounts</p>
+                        </div>
+                    </div>
+                    <div class="category-chart-container">
+                        <canvas id="categoryReportChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment and Sales Summary -->
+            <div class="report-summary-grid">
+
+                <!-- Payment Methods -->
+                <div class="report-panel">
+                    <div class="report-panel-heading">
+                        <div>
+                            <h2>Payment Methods</h2>
+                            <p>Revenue by payment type</p>
+                        </div>
+                        <i class="bi bi-credit-card report-heading-icon"></i>
+                    </div>
+                    <div class="payment-report-item">
+                        <div class="payment-report-header">
+                            <div class="payment-report-name">
+                                <div class="payment-report-icon cash-icon">
+                                    <i class="bi bi-cash"></i>
+                                </div>
+                                <div>
+                                    <h4>Cash Payments</h4>
+                                    <p id="cashOrderCount">0 orders</p>
+                                </div>
+                            </div>
+                            <div class="payment-report-value">
+                                <h4 id="cashRevenue">Rs. 0.00</h4>
+                                <span id="cashPercentage">0%</span>
+                            </div>
+                        </div>
+                        <div class="report-progress">
+                            <div class="report-progress-fill cash-progress" id="cashProgress"></div>
+                        </div>
+                    </div>
+                    <div class="payment-report-item">
+                        <div class="payment-report-header">
+                            <div class="payment-report-name">
+                                <div class="payment-report-icon card-icon">
+                                    <i class="bi bi-credit-card"></i>
+                                </div>
+                                <div>
+                                    <h4>Card Payments</h4>
+                                    <p id="cardOrderCount">0 orders</p>
+                                </div>
+                            </div>
+                            <div class="payment-report-value">
+                                <h4 id="cardRevenue">Rs. 0.00</h4>
+                                <span id="cardPercentage">0%</span>
+                            </div>
+                        </div>
+                        <div class="report-progress">
+                            <div class="report-progress-fill card-progress" id="cardProgress"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sales Summary -->
+                <div class="report-panel">
+                    <div class="report-panel-heading">
+                        <div>
+                            <h2>Sales Summary</h2>
+                            <p>Transaction breakdown</p>
+                        </div>
+                        <i class="bi bi-receipt report-heading-icon"></i>
+                    </div>
+                    <div class="sales-summary-row">
+                        <span>Gross Sales</span>
+                        <strong id="grossSales">Rs. 0.00</strong>
+                    </div>
+                    <div class="sales-summary-row">
+                        <span>Total Discounts</span>
+                        <strong class="discount-text" id="summaryDiscounts">Rs. 0.00</strong>
+                    </div>
+                    <div class="sales-summary-row">
+                        <span>Items Sold</span>
+                        <strong id="itemsSold">0</strong>
+                    </div>
+                    <div class="sales-summary-row">
+                        <span>Cancelled Orders</span>
+                        <strong class="cancelled-text" id="reportCancelledOrders">0</strong>
+                    </div>
+                    <div class="sales-summary-total">
+                        <span>Net Revenue</span>
+                        <h3 id="netRevenue">Rs. 0.00</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Best Selling Products -->
+            <div class="report-panel best-products-panel">
+                <div class="report-panel-heading">
+                    <div>
+                        <h2>Best Selling Products</h2>
+                        <p>Top 10 products ranked by quantity sold</p>
+                    </div>
+                    <i class="bi bi-trophy report-heading-icon"></i>
+                </div>
+                <div class="table-responsive">
+                    <table class="products-table report-products-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Quantity Sold</th>
+                                <th>Gross Sales</th>
+                                <th>Sales Performance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bestProductsBody"></tbody>
+                    </table>
+                </div>
+                <div class="report-table-footer" id="reportProductsCount">
+                    Showing 0 products
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+    <!-- Reports JavaScript -->
+    <script src="js/reports.js"></script>
+</body>
+</html>
