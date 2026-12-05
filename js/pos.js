@@ -4,7 +4,32 @@ let products = [];
 
 // Grillmaster POS - Customer Data
 
-let customers = [];
+const customers = [
+    {
+        id: 1,
+        name: "Kasun Perera",
+        phone: "0771234567",
+        email: "kasun@example.com"
+    },
+    {
+        id: 2,
+        name: "Amaya Silva",
+        phone: "0712345678",
+        email: "amaya@example.com"
+    },
+    {
+        id: 3,
+        name: "Nimal Fernando",
+        phone: "0763456789",
+        email: "nimal@example.com"
+    },
+    {
+        id: 4,
+        name: "Dinithi Jayasinghe",
+        phone: "0754567890",
+        email: "dinithi@example.com"
+    }
+];
 
 // Global Variables
 
@@ -385,28 +410,6 @@ function clearOrder() {
     }
 }
 
-// Load Customer Data
-
-function loadCustomerData() {
-    const selectedId = selectedCustomer
-        ? selectedCustomer.id
-        : null;
-    customers = getCustomers();
-    selectedCustomer = selectedId === null
-        ? null
-        : customers.find(customer =>
-            Number(customer.id) === Number(selectedId)
-        ) || null;
-    displayCustomers();
-    const customerSelect = document.getElementById("customerSelect");
-    if (customerSelect) {
-        customerSelect.value = selectedCustomer
-            ? String(selectedCustomer.id)
-            : "";
-    }
-    displayCustomerInfo();
-}
-
 // Display Customers
 
 function displayCustomers() {
@@ -426,12 +429,9 @@ function displayCustomers() {
 // Select Customer
 
 function selectCustomer(customerId) {
-    if (paymentProcessing) return;
-    selectedCustomer = customerId === ""
-        ? null
-        : customers.find(customer =>
-            Number(customer.id) === Number(customerId)
-        ) || null;
+    selectedCustomer = customers.find(customer => {
+        return customer.id === Number(customerId);
+    }) || null;
     displayCustomerInfo();
 }
 
@@ -464,10 +464,8 @@ function displayCustomerInfo() {
         return;
     }
     const initials = selectedCustomer.name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(name => name.charAt(0).toUpperCase())
+        .split(" ")
+        .map(name => name.charAt(0))
         .join("");
     customerInfo.innerHTML = `
         <div class="customer-avatar registered-avatar">
@@ -486,34 +484,15 @@ function displayCustomerInfo() {
     `;
 }
 
-// Validate Selected Customer
-
-function validateSelectedCustomer() {
-    if (!selectedCustomer) return;
-    const currentCustomers = getCustomers();
-    const currentCustomer = currentCustomers.find(customer =>
-        Number(customer.id) === Number(selectedCustomer.id)
-    );
-    if (!currentCustomer) {
-        loadCustomerData();
-        throw new Error(
-            "Selected customer no longer exists. Please select another customer."
-        );
-    }
-    selectedCustomer = currentCustomer;
-}
-
 // Open Payment Modal
 
 function openPaymentModal() {
     if (cart.length === 0 || paymentProcessing) return;
 
-    // Validate Current Inventory and Customer
+    // Validate Current Inventory
     try {
         const currentProducts = getProducts();
         validateCartInventory(currentProducts);
-        validateSelectedCustomer();
-        loadCustomerData();
     } catch (error) {
         alert(error.message);
         try {
@@ -695,9 +674,8 @@ function confirmPayment() {
         modal.hide();
         try {
             synchronizeCartInventory();
-            loadCustomerData();
         } catch (syncError) {
-            console.error("Unable to synchronize POS data!", syncError);
+            console.error("Unable to synchronize inventory!", syncError);
         }
         return;
     }
@@ -750,13 +728,6 @@ function resetAfterPayment() {
 
     // Refresh Product Inventory
     filterProducts();
-
-    // Refresh Customer Data
-    try {
-        loadCustomerData();
-    } catch (error) {
-        console.error("Unable to refresh customer data!", error);
-    }
 }
 
 // Get Saved Orders
@@ -779,7 +750,7 @@ function getSavedOrders() {
 // Generate Order ID
 
 function generateOrderId(orders) {
-    const lastNumber = orders.reduce((highest, order) => {
+    const highestId = orders.reduce((highest, order) => {
         const match = String(order?.id || "").match(/^ORD-(\d+)$/);
         if (!match) return highest;
         const number = Number(match[1]);
@@ -787,7 +758,15 @@ function generateOrderId(orders) {
             ? Math.max(highest, number)
             : highest;
     }, 0);
-    return "ORD-" + String(lastNumber + 1).padStart(4, "0");
+    const lastSavedId = Number(
+        localStorage.getItem("grillMasterLastOrderId")
+    ) || 0;
+    const newId = Math.max(highestId, lastSavedId) + 1;
+    localStorage.setItem(
+        "grillMasterLastOrderId",
+        String(newId)
+    );
+    return "ORD-" + String(newId).padStart(4, "0");
 }
 
 // Save Completed Order
@@ -795,9 +774,6 @@ function generateOrderId(orders) {
 function saveCompletedOrder() {
     const orders = getSavedOrders();
     const currentProducts = getProducts();
-
-    // Validate Selected Customer
-    validateSelectedCustomer();
 
     // Validate and Prepare Inventory
     const updatedProducts = prepareUpdatedInventory(currentProducts);
@@ -836,7 +812,10 @@ function saveCompletedOrder() {
         balance: selectedPaymentMethod === "cash"
             ? Math.round((cashReceived - payableAmount) * 100) / 100
             : 0,
-        status: "Completed"
+        status: "Completed",
+        notes: "",
+        inventoryDeducted: true,
+        stockRestored: false
     };
 
     // Prepare Updated Order Data
@@ -853,7 +832,6 @@ function saveCompletedOrder() {
             orderData
         );
     } catch (error) {
-
         // Restore Inventory if Order Saving Fails
         try {
             saveProducts(currentProducts);
@@ -872,7 +850,6 @@ function saveCompletedOrder() {
 
     console.log("Order saved successfully:", order.id);
     console.log("Product inventory updated successfully!");
-    console.log("Customer information saved successfully!");
 
     return order;
 }
@@ -880,7 +857,7 @@ function saveCompletedOrder() {
 // Escape HTML
 
 function escapeHTML(value) {
-    return String(value ?? "")
+    return String(value)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -1232,15 +1209,16 @@ document.addEventListener("DOMContentLoaded", function () {
         printReceiptBtn.addEventListener("click", printReceipt);
     }
 
-    // Initialize Products, Customers and Cart
+    // Initialize Products and Cart
     try {
         loadProductData();
         displayCart();
-        loadCustomerData();
+        displayCustomers();
+        displayCustomerInfo();
         console.log("GrillMaster POS initialized successfully!");
     } catch (error) {
         console.error("Unable to initialize POS Terminal!", error);
-        alert("Unable to load saved product or customer data.");
+        alert("Unable to load saved product inventory.");
     }
 
     // Synchronize Product Inventory
@@ -1259,34 +1237,4 @@ document.addEventListener("DOMContentLoaded", function () {
             console.error("Unable to synchronize inventory!", error);
         }
     });
-
-    // Synchronize Customer Data
-    window.addEventListener("storage", function (event) {
-        if (event.key !== CUSTOMER_STORAGE_KEY || paymentProcessing) {
-            return;
-        }
-        const paymentModal = document.getElementById("paymentModal");
-        if (paymentModal && paymentModal.classList.contains("show")) {
-            return;
-        }
-        try {
-            loadCustomerData();
-            console.log("Customer data synchronized successfully!");
-        } catch (error) {
-            console.error("Unable to synchronize customer data!", error);
-        }
-    });
-
-    // Refresh Customer Data After Closing Payment Modal
-    const paymentModalElement = document.getElementById("paymentModal");
-    if (paymentModalElement) {
-        paymentModalElement.addEventListener("hidden.bs.modal", function () {
-            if (paymentProcessing) return;
-            try {
-                loadCustomerData();
-            } catch (error) {
-                console.error("Unable to refresh customer data!", error);
-            }
-        });
-    }
 });
