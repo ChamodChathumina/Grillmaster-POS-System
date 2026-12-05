@@ -133,7 +133,7 @@ function displayProducts(productList = products) {
                     </button>
                     <button type="button" class="product-action-btn edit-product-btn"
                         data-id="${Number(product.id)}" title="Edit Product"
-                        aria-label="Edit Product" disabled>
+                        aria-label="Edit Product">
                         <i class="bi bi-pencil-square"></i>
                     </button>
                     <button type="button" class="product-action-btn delete-product-btn"
@@ -371,6 +371,133 @@ function viewProduct(productId) {
     modal.show();
 }
 
+// Open Edit Product Modal
+
+function openEditProductModal(productId) {
+    const product = products.find(product =>
+        Number(product.id) === Number(productId)
+    );
+
+    // Validate Product
+    if (!product) {
+        alert("Product not found!");
+        return;
+    }
+
+    // Display Existing Product Details
+    document.getElementById("editProductId").value = product.id;
+    document.getElementById("editProductIdDisplay").textContent =
+        "Product ID: PRD-" + String(product.id).padStart(3, "0");
+
+    document.getElementById("editProductName").value = product.name;
+    document.getElementById("editProductCategory").value = product.category;
+    document.getElementById("editProductPrice").value = product.price;
+    document.getElementById("editProductStock").value = product.stock;
+    document.getElementById("editProductImage").value = product.image || "";
+
+    // Open Edit Product Modal
+    const modal = bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("editProductModal")
+    );
+
+    modal.show();
+}
+
+// Update Product
+
+function updateProduct(event) {
+    event.preventDefault();
+
+    const productId = Number(document.getElementById("editProductId").value);
+    const name = document.getElementById("editProductName").value.trim();
+    const category = document.getElementById("editProductCategory").value;
+    const price = Number(document.getElementById("editProductPrice").value);
+    const stock = Number(document.getElementById("editProductStock").value);
+    const image = document.getElementById("editProductImage").value.trim();
+
+    // Validate Product Details
+    if (!name || !["Burgers", "Fries", "Drinks", "Combos"].includes(category)) {
+        alert("Please enter valid product details!");
+        return;
+    }
+
+    if (!Number.isFinite(price) || price <= 0) {
+        alert("Please enter a valid product price!");
+        return;
+    }
+
+    if (!Number.isSafeInteger(stock) || stock < 0) {
+        alert("Please enter a valid stock quantity!");
+        return;
+    }
+
+    // Validate Product Image Path
+    if (image && !/^assets\/img\/[^<>:"\\]+$/i.test(image)) {
+        alert("Please enter a valid image path from assets/img!");
+        return;
+    }
+
+    try {
+        const currentProducts = getProducts();
+
+        // Find Existing Product
+        const productIndex = currentProducts.findIndex(product =>
+            Number(product.id) === productId
+        );
+
+        if (productIndex === -1) {
+            alert("Product not found!");
+            return;
+        }
+
+        // Check Duplicate Product
+        const duplicateProduct = currentProducts.some(product =>
+            Number(product.id) !== productId &&
+            product.name.toLowerCase() === name.toLowerCase()
+        );
+
+        if (duplicateProduct) {
+            alert("Another product with this name already exists!");
+            return;
+        }
+
+        // Update Product Object
+        const updatedProduct = {
+            ...currentProducts[productIndex],
+            name: name,
+            category: category,
+            price: price,
+            stock: stock,
+            image: image || "assets/img/logo.png"
+        };
+
+        currentProducts[productIndex] = updatedProduct;
+
+        // Save Updated Product Data
+        saveProducts(currentProducts);
+        products = currentProducts;
+
+        // Update Product Interface
+        resetFilters();
+        updateProductStatistics(products);
+
+        // Close Edit Product Modal
+        const modal = bootstrap.Modal.getInstance(
+            document.getElementById("editProductModal")
+        );
+
+        if (modal) {
+            modal.hide();
+        }
+
+        console.log("Product updated successfully:", updatedProduct);
+        alert("Product updated successfully!");
+    } catch (error) {
+        console.error("Unable to update product!", error);
+        alert("Unable to save updated product data.");
+    }
+}
+
 // Initialize Product Management
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -382,6 +509,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const resetFiltersBtn = document.getElementById("resetFiltersBtn");
     const addProductBtn = document.getElementById("addProductBtn");
     const addProductForm = document.getElementById("addProductForm");
+    const editProductForm = document.getElementById("editProductForm");
     const productsTableBody = document.getElementById("productsTableBody");
 
     // Sidebar Toggle
@@ -448,15 +576,27 @@ document.addEventListener("DOMContentLoaded", function () {
         addProductForm.addEventListener("submit", addProduct);
     }
 
-    // View Product Button
+    // Product Action Buttons
     if (productsTableBody) {
         productsTableBody.addEventListener("click", function (event) {
             const viewButton = event.target.closest(".view-product-btn");
+            const editButton = event.target.closest(".edit-product-btn");
 
+            // View Product Button
             if (viewButton) {
                 viewProduct(viewButton.dataset.id);
             }
+
+            // Edit Product Button
+            if (editButton) {
+                openEditProductModal(editButton.dataset.id);
+            }
         });
+    }
+
+    // Edit Product Form
+    if (editProductForm) {
+        editProductForm.addEventListener("submit", updateProduct);
     }
 
     // Initialize Product Data
