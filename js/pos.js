@@ -390,6 +390,19 @@ function clearOrder() {
 function displayCustomers() {
     const customerSelect = document.getElementById("customerSelect");
     if (!customerSelect) return;
+
+    // Load Customers from LocalStorage
+    customers = getCustomers();
+
+    // Preserve Selected Customer
+    const selectedId = selectedCustomer?.id ?? null;
+    selectedCustomer = selectedId === null
+        ? null
+        : customers.find(customer =>
+            Number(customer.id) === Number(selectedId)
+        ) || null;
+
+    // Generate Customer Options
     customerSelect.innerHTML = `
         <option value="">Walk-in Customer</option>
     `;
@@ -399,14 +412,21 @@ function displayCustomers() {
         option.textContent = customer.name;
         customerSelect.appendChild(option);
     });
+    customerSelect.value = selectedCustomer
+        ? String(selectedCustomer.id)
+        : "";
+    displayCustomerInfo();
 }
 
 // Select Customer
 
 function selectCustomer(customerId) {
-    selectedCustomer = customers.find(customer => {
-        return customer.id === Number(customerId);
-    }) || null;
+    if (paymentProcessing) return;
+    selectedCustomer = customerId === ""
+        ? null
+        : customers.find(customer =>
+            Number(customer.id) === Number(customerId)
+        ) || null;
     displayCustomerInfo();
 }
 
@@ -1212,4 +1232,34 @@ document.addEventListener("DOMContentLoaded", function () {
             console.error("Unable to synchronize inventory!", error);
         }
     });
+    // Synchronize Customer Data
+
+window.addEventListener("storage", function (event) {
+    if (event.key !== "grillMasterCustomers" &&
+        event.key !== null) return;
+    if (paymentProcessing) return;
+
+    const paymentModal = document.getElementById("paymentModal");
+    if (paymentModal?.classList.contains("show")) return;
+
+    try {
+        displayCustomers();
+        console.log("Customer data synchronized!");
+    } catch (error) {
+        console.error("Unable to synchronize customers!", error);
+    }
+});
+
+// Refresh Customers When Returning to POS
+
+window.addEventListener("focus", function () {
+    if (paymentProcessing) return;
+    const paymentModal = document.getElementById("paymentModal");
+    if (paymentModal?.classList.contains("show")) return;
+    try {
+        displayCustomers();
+    } catch (error) {
+        console.error("Unable to refresh customers!", error);
+    }
+});
 });

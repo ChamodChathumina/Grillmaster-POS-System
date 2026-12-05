@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +10,6 @@
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/responsive.css">
 </head>
-
 <body>
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
@@ -92,7 +90,7 @@
             <!-- Page Heading -->
             <div class="page-heading">
                 <h1>Dashboard Overview</h1>
-                <p>Welcome back to GrillMaster POS.</p>
+                <p>Welcome back, <span id="welcomeName">Admin</span>! Here's your restaurant overview.</p>
                 <div class="current-date">
                     <i class="bi bi-calendar3"></i>
                     <span id="currentDate"></span>
@@ -108,24 +106,24 @@
                             <i class="bi bi-wallet2"></i>
                         </div>
                     </div>
-                    <h2>Rs. <span class="counter" data-target="48500">0</span></h2>
-                    <p class="stat-growth">
-                        <i class="bi bi-arrow-up-right"></i>
-                        12.5% from yesterday
+                    <h2 id="totalRevenue">Rs. 0.00</h2>
+                    <p class="stat-description">
+                        <i class="bi bi-graph-up"></i>
+                        Revenue from completed sales
                     </p>
                 </div>
                 <!-- Orders Card -->
                 <div class="stat-card">
                     <div class="stat-header">
-                        <span>Total Orders</span>
+                        <span>Today's Orders</span>
                         <div class="stat-icon blue">
                             <i class="bi bi-cart3"></i>
                         </div>
                     </div>
-                    <h2 class="counter" data-target="128">0</h2>
-                    <p class="stat-growth">
-                        <i class="bi bi-arrow-up-right"></i>
-                        8.2% from yesterday
+                    <h2 id="totalOrders">0</h2>
+                    <p class="stat-description">
+                        <i class="bi bi-check-circle"></i>
+                        Completed orders today
                     </p>
                 </div>
                 <!-- Products Card -->
@@ -136,8 +134,10 @@
                             <i class="bi bi-box-seam"></i>
                         </div>
                     </div>
-                    <h2 class="counter" data-target="36">0</h2>
-                    <p class="stat-description">Available products</p>
+                    <h2 id="totalProducts">0</h2>
+                    <p class="stat-description">
+                        Products in inventory
+                    </p>
                 </div>
                 <!-- Customers Card -->
                 <div class="stat-card">
@@ -147,10 +147,10 @@
                             <i class="bi bi-people"></i>
                         </div>
                     </div>
-                    <h2 class="counter" data-target="245">0</h2>
-                    <p class="stat-growth">
-                        <i class="bi bi-arrow-up-right"></i>
-                        5 new customers
+                    <h2 id="totalCustomers">0</h2>
+                    <p class="stat-description">
+                        <i class="bi bi-person-check"></i>
+                        Registered customers
                     </p>
                 </div>
             </div>
@@ -165,7 +165,7 @@
                     <div class="chart-header">
                         <div>
                             <h3>Weekly Sales Overview</h3>
-                            <p>Revenue performance</p>
+                            <p>Revenue performance over the last 7 days</p>
                         </div>
                         <div class="chart-icon">
                             <i class="bi bi-bar-chart-line"></i>
@@ -180,7 +180,7 @@
                     <div class="chart-header">
                         <div>
                             <h3>Sales by Category</h3>
-                            <p>Product sales distribution</p>
+                            <p>All-time product quantities sold by category</p>
                         </div>
                         <div class="chart-icon">
                             <i class="bi bi-pie-chart"></i>
@@ -227,8 +227,11 @@
         </section>
     </main>
     <!-- JavaScript Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script src="js/product-data.js"></script>
+    <script src="js/customer-data.js"></script>
+    <script src="js/settings.js"></script>
     <script src="js/dashboard.js"></script>
 </body>
-
 </html>
