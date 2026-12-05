@@ -155,6 +155,37 @@
                     <h2>All Products</h2>
                     <p>View and manage your available products.</p>
                 </div>
+
+
+                <!-- Product Search and Filters -->
+                <div class="product-filters">
+                    <div class="product-search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="search" id="productSearch" placeholder="Search products..."
+                            aria-label="Search products">
+                    </div>
+                    <div class="product-filter-group">
+                        <select id="categoryFilter" aria-label="Filter by category">
+                            <option value="All">All Categories</option>
+                            <option value="Burgers">Burgers</option>
+                            <option value="Fries">Fries</option>
+                            <option value="Drinks">Drinks</option>
+                            <option value="Combos">Combos</option>
+                        </select>
+                        <select id="stockFilter" aria-label="Filter by stock">
+                            <option value="All">All Stock Status</option>
+                            <option value="in-stock">In Stock</option>
+                            <option value="low-stock">Low Stock</option>
+                            <option value="out-of-stock">Out of Stock</option>
+                        </select>
+                        <button type="button" class="reset-filters-btn" id="resetFiltersBtn">
+                            <i class="bi bi-arrow-clockwise"></i>
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+
                 <!-- Product Table -->
                 <div class="table-responsive">
                     <table class="products-table">
@@ -181,10 +212,10 @@
             </section>
 
     </main>
-<!-- JavaScript Libraries -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="js/product-data.js"></script>
-<script src="js/products.js"></script>
+    <!-- JavaScript Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/product-data.js"></script>
+    <script src="js/products.js"></script>
 </body>
 
 </html>

@@ -409,3 +409,124 @@
     color: var(--muted);
     font-size: 12px;
 }
+
+/* Product Search and Filters */
+
+.product-filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 24px;
+}
+
+/* Product Search Box */
+
+.product-search-box {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 220px;
+    gap: 12px;
+    padding: 0 14px;
+    height: 44px;
+    background: #202934;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: border-color 0.2s ease;
+}
+
+.product-search-box:focus-within {
+    border-color: var(--primary);
+}
+
+.product-search-box i {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.product-search-box input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 13px;
+}
+
+.product-search-box input::placeholder {
+    color: var(--muted);
+}
+
+/* Product Filter Group */
+
+.product-filter-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.product-filter-group select {
+    height: 44px;
+    background: #202934;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: white;
+    padding: 0 12px;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+    color-scheme: dark;
+}
+
+.product-filter-group select:focus {
+    border-color: var(--primary);
+}
+
+/* Reset Filters Button */
+
+.reset-filters-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 15px;
+    background: #202934;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.reset-filters-btn:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+/* Product Filters Responsive Design */
+
+@media (max-width: 768px) {
+    .product-search-box {
+        flex-basis: 100%;
+        min-width: 0;
+    }
+    .product-filter-group {
+        width: 100%;
+    }
+    .product-filter-group select {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 576px) {
+    .product-filter-group {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
