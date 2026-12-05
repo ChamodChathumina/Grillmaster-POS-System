@@ -282,6 +282,54 @@
         </div>
     </div>
 
+<!-- View Product Modal -->
+<div class="modal fade" id="viewProductModal" tabindex="-1" aria-labelledby="viewProductModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content product-modal">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="viewProductModalTitle">
+                        <i class="bi bi-eye"></i> Product Details
+                    </h5>
+                    <p>View product and inventory information.</p>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <!-- Product Overview -->
+                <div class="view-product-overview">
+                    <img id="viewProductImage" class="view-product-image" alt="Product">
+                    <div class="view-product-info">
+                        <span id="viewProductId"></span>
+                        <h3 id="viewProductName"></h3>
+                        <p id="viewProductCategory"></p>
+                        <h4 id="viewProductPrice"></h4>
+                    </div>
+                </div>
+                <!-- Product Stock Information -->
+                <div class="view-product-stock-grid">
+                    <div class="view-product-detail-card">
+                        <span>Stock Quantity</span>
+                        <h4 id="viewProductStock"></h4>
+                    </div>
+                    <div class="view-product-detail-card">
+                        <span>Stock Status</span>
+                        <div id="viewProductStatus"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+                <button type="button" class="save-product-btn" data-bs-dismiss="modal">
+                    <i class="bi bi-check-lg"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
     <!-- JavaScript Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/product-data.js"></script>

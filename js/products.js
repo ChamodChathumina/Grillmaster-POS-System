@@ -128,7 +128,7 @@ function displayProducts(productList = products) {
                 <div class="product-actions">
                     <button type="button" class="product-action-btn view-product-btn"
                         data-id="${Number(product.id)}" title="View Product"
-                        aria-label="View Product" disabled>
+                        aria-label="View Product">
                         <i class="bi bi-eye"></i>
                     </button>
                     <button type="button" class="product-action-btn edit-product-btn"
@@ -324,6 +324,53 @@ function addProduct(event) {
     }
 }
 
+// View Product Details
+
+function viewProduct(productId) {
+    const product = products.find(product =>
+        Number(product.id) === Number(productId)
+    );
+
+    // Validate Product
+    if (!product) {
+        alert("Product not found!");
+        return;
+    }
+
+    // Get Product Stock Status
+    const status = getStockStatus(product.stock);
+
+    // Display Product Information
+    document.getElementById("viewProductId").textContent =
+        "PRD-" + String(product.id).padStart(3, "0");
+
+    document.getElementById("viewProductName").textContent = product.name;
+    document.getElementById("viewProductCategory").textContent = product.category;
+    document.getElementById("viewProductPrice").textContent = formatCurrency(product.price);
+    document.getElementById("viewProductStock").textContent = product.stock + " units";
+
+    // Display Product Image
+    const productImage = document.getElementById("viewProductImage");
+
+    productImage.src = product.image || "assets/img/logo.png";
+    productImage.alt = product.name;
+
+    // Display Product Stock Status
+    document.getElementById("viewProductStatus").innerHTML = `
+        <span class="product-stock-status ${status.className}">
+            <span class="stock-dot"></span>
+            ${status.text}
+        </span>
+    `;
+
+    // Open View Product Modal
+    const modal = bootstrap.Modal.getOrCreateInstance(
+        document.getElementById("viewProductModal")
+    );
+
+    modal.show();
+}
+
 // Initialize Product Management
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -333,6 +380,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const categoryFilter = document.getElementById("categoryFilter");
     const stockFilter = document.getElementById("stockFilter");
     const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+    const addProductBtn = document.getElementById("addProductBtn");
+    const addProductForm = document.getElementById("addProductForm");
+    const productsTableBody = document.getElementById("productsTableBody");
 
     // Sidebar Toggle
     if (menuToggle) {
@@ -388,12 +438,26 @@ document.addEventListener("DOMContentLoaded", function () {
         resetFiltersBtn.addEventListener("click", resetFilters);
     }
 
-// Add Product Modal
-document.getElementById("addProductBtn").addEventListener("click", openAddProductModal);
+    // Add Product Modal
+    if (addProductBtn) {
+        addProductBtn.addEventListener("click", openAddProductModal);
+    }
 
-// Add Product Form
-document.getElementById("addProductForm").addEventListener("submit", addProduct);
+    // Add Product Form
+    if (addProductForm) {
+        addProductForm.addEventListener("submit", addProduct);
+    }
 
+    // View Product Button
+    if (productsTableBody) {
+        productsTableBody.addEventListener("click", function (event) {
+            const viewButton = event.target.closest(".view-product-btn");
+
+            if (viewButton) {
+                viewProduct(viewButton.dataset.id);
+            }
+        });
+    }
 
     // Initialize Product Data
 
