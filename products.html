@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -103,6 +104,50 @@
             </div>
             <!-- Product Statistics -->
             <div class="product-stats-grid" id="productStats">
+                <!-- Total Products Card -->
+                <div class="product-stat-card">
+                    <div class="product-stat-header">
+                        <span>Total Products</span>
+                        <div class="product-stat-icon purple">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                    </div>
+                    <h2 id="totalProducts">0</h2>
+                    <p class="product-stat-description">All available products</p>
+                </div>
+                <!-- In Stock Card -->
+                <div class="product-stat-card">
+                    <div class="product-stat-header">
+                        <span>In Stock</span>
+                        <div class="product-stat-icon green">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                    <h2 id="inStockProducts">0</h2>
+                    <p class="product-stat-description stock-green">Products available for sale</p>
+                </div>
+                <!-- Low Stock Card -->
+                <div class="product-stat-card">
+                    <div class="product-stat-header">
+                        <span>Low Stock</span>
+                        <div class="product-stat-icon orange">
+                            <i class="bi bi-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                    <h2 id="lowStockProducts">0</h2>
+                    <p class="product-stat-description stock-orange">Products running low</p>
+                </div>
+                <!-- Out of Stock Card -->
+                <div class="product-stat-card">
+                    <div class="product-stat-header">
+                        <span>Out of Stock</span>
+                        <div class="product-stat-icon red">
+                            <i class="bi bi-x-circle"></i>
+                        </div>
+                    </div>
+                    <h2 id="outOfStockProducts">0</h2>
+                    <p class="product-stat-description stock-red">Unavailable products</p>
+                </div>
             </div>
             <!-- Product Management Section -->
             <section class="product-management-panel">
