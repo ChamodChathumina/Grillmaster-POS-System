@@ -4,32 +4,7 @@ let products = [];
 
 // Grillmaster POS - Customer Data
 
-const customers = [
-    {
-        id: 1,
-        name: "Kasun Perera",
-        phone: "0771234567",
-        email: "kasun@example.com"
-    },
-    {
-        id: 2,
-        name: "Amaya Silva",
-        phone: "0712345678",
-        email: "amaya@example.com"
-    },
-    {
-        id: 3,
-        name: "Nimal Fernando",
-        phone: "0763456789",
-        email: "nimal@example.com"
-    },
-    {
-        id: 4,
-        name: "Dinithi Jayasinghe",
-        phone: "0754567890",
-        email: "dinithi@example.com"
-    }
-];
+let customers = [];
 
 // Global Variables
 

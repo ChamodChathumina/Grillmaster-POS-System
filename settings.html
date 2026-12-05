@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GrillMaster POS | Settings</title>
+    <link rel="icon" href="assets/img/logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/products.css">
+    <link rel="stylesheet" href="css/settings.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <img src="assets/img/logo.png" alt="GrillMaster Logo">
+            <div>
+                <h2>Grill<span>Master</span></h2>
+                <p>POS SYSTEM</p>
+            </div>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="dashboard.html">
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="pos.html">
+                <i class="bi bi-cart3"></i>
+                <span>POS Terminal</span>
+            </a>
+            <a href="products.html">
+                <i class="bi bi-box-seam"></i>
+                <span>Products</span>
+            </a>
+            <a href="customers.html">
+                <i class="bi bi-people"></i>
+                <span>Customers</span>
+            </a>
+            <a href="orders.html">
+                <i class="bi bi-receipt"></i>
+                <span>Orders</span>
+            </a>
+            <a href="reports.html">
+                <i class="bi bi-bar-chart-line"></i>
+                <span>Reports</span>
+            </a>
+            <a href="settings.html" class="active">
+                <i class="bi bi-gear"></i>
+                <span>Settings</span>
+            </a>
+            <a href="index.html">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            GrillMaster POS v1.0
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-toggle" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Search anything...">
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button type="button" class="notification-btn">
+                    <i class="bi bi-bell"></i>
+                </button>
+                <div class="admin-profile">
+                    <div class="admin-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="admin-info">
+                        <h4>Admin</h4>
+                        <p>Manager</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Settings Content -->
+        <section class="settings-content">
+
+            <!-- Page Heading -->
+            <div class="settings-page-heading">
+                <div class="page-heading">
+                    <p>Pages / Settings</p>
+                    <h1>System Settings</h1>
+                    <span>Manage your business and system preferences.</span>
+                </div>
+                <div class="system-version">
+                    <i class="bi bi-shield-check"></i>
+                    Version 1.0
+                </div>
+            </div>
+
+            <!-- Settings Form -->
+            <form id="settingsForm">
+
+                <!-- Business Information -->
+                <div class="settings-panel">
+                    <div class="settings-panel-heading">
+                        <div class="settings-heading-icon green-icon">
+                            <i class="bi bi-shop"></i>
+                        </div>
+                        <div>
+                            <h2>Business Information</h2>
+                            <p>Manage your restaurant information.</p>
+                        </div>
+                    </div>
+                    <div class="settings-form-grid">
+                        <div class="settings-form-group">
+                            <label for="businessName">Business Name *</label>
+                            <input type="text" id="businessName"
+                                maxlength="100" required
+                                placeholder="Enter business name">
+                        </div>
+                        <div class="settings-form-group">
+                            <label for="businessPhone">Contact Number</label>
+                            <input type="tel" id="businessPhone"
+                                maxlength="20"
+                                placeholder="Enter contact number">
+                        </div>
+                        <div class="settings-form-group">
+                            <label for="businessEmail">Email Address</label>
+                            <input type="email" id="businessEmail"
+                                maxlength="100"
+                                placeholder="Enter email address">
+                        </div>
+                        <div class="settings-form-group">
+                            <label for="cashierName">Cashier Name *</label>
+                            <input type="text" id="cashierName"
+                                maxlength="100" required
+                                placeholder="Enter cashier name">
+                        </div>
+                        <div class="settings-form-group full-width">
+                            <label for="businessAddress">Business Address</label>
+                            <textarea id="businessAddress" rows="3"
+                                maxlength="250"
+                                placeholder="Enter business address"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Receipt Preferences -->
+                <div class="settings-panel">
+                    <div class="settings-panel-heading">
+                        <div class="settings-heading-icon purple-icon">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+                        <div>
+                            <h2>Receipt Preferences</h2>
+                            <p>Customize your customer receipts.</p>
+                        </div>
+                    </div>
+                    <div class="settings-form-group">
+                        <label for="receiptFooter">Receipt Footer Message</label>
+                        <textarea id="receiptFooter" rows="3"
+                            maxlength="250"
+                            placeholder="Enter receipt message"></textarea>
+                    </div>
+                    <div class="settings-switch-row">
+                        <div>
+                            <h4>Show Business Contact Details</h4>
+                            <p>Display address, phone and email on receipts.</p>
+                        </div>
+                        <label class="settings-switch">
+                            <input type="checkbox" id="showBusinessContact"
+                                aria-label="Show business contact details">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                    <div class="settings-switch-row">
+                        <div>
+                            <h4>Show Cashier Name</h4>
+                            <p>Display the responsible cashier on receipts.</p>
+                        </div>
+                        <label class="settings-switch">
+                            <input type="checkbox" id="showCashierName"
+                                aria-label="Show cashier name">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                    <div class="settings-switch-row">
+                        <div>
+                            <h4>Show Receipt Footer</h4>
+                            <p>Display your custom message below the receipt.</p>
+                        </div>
+                        <label class="settings-switch">
+                            <input type="checkbox" id="showReceiptFooter"
+                                aria-label="Show receipt footer">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Settings Actions -->
+                <div class="settings-actions">
+                    <button type="button" class="reset-settings-btn"
+                        id="resetSettingsBtn">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset Defaults
+                    </button>
+                    <button type="submit" class="save-settings-btn">
+                        <i class="bi bi-check-lg"></i>
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+
+            <!-- Data Management -->
+            <div class="settings-panel">
+                <div class="settings-panel-heading">
+                    <div class="settings-heading-icon blue-icon">
+                        <i class="bi bi-database"></i>
+                    </div>
+                    <div>
+                        <h2>Data Management</h2>
+                        <p>View and back up your saved business data.</p>
+                    </div>
+                </div>
+                <div class="settings-data-grid">
+                    <div class="settings-data-card">
+                        <i class="bi bi-box-seam"></i>
+                        <h3 id="settingsProductCount">0</h3>
+                        <p>Products</p>
+                    </div>
+                    <div class="settings-data-card">
+                        <i class="bi bi-people"></i>
+                        <h3 id="settingsCustomerCount">0</h3>
+                        <p>Customers</p>
+                    </div>
+                    <div class="settings-data-card">
+                        <i class="bi bi-receipt"></i>
+                        <h3 id="settingsOrderCount">0</h3>
+                        <p>Orders</p>
+                    </div>
+                </div>
+                <div class="data-management-row">
+                    <div>
+                        <h4>Download Data Backup</h4>
+                        <p>Export products, customers, orders and settings as JSON.</p>
+                    </div>
+                    <button type="button" class="backup-data-btn"
+                        id="backupDataBtn">
+                        <i class="bi bi-download"></i>
+                        Download Backup
+                    </button>
+                </div>
+                <div class="settings-information">
+                    <i class="bi bi-info-circle"></i>
+                    <p>
+                        Your business data is stored locally in this browser.
+                        Keep backup files in a secure location.
+                    </p>
+                </div>
+            </div>
+
+            <!-- System Information -->
+            <div class="settings-panel">
+                <div class="settings-panel-heading">
+                    <div class="settings-heading-icon orange-icon">
+                        <i class="bi bi-info-circle"></i>
+                    </div>
+                    <div>
+                        <h2>System Information</h2>
+                        <p>About your point of sale system.</p>
+                    </div>
+                </div>
+                <div class="system-info-row">
+                    <span>Application Name</span>
+                    <strong>GrillMaster POS</strong>
+                </div>
+                <div class="system-info-row">
+                    <span>Version</span>
+                    <strong>1.0.0</strong>
+                </div>
+                <div class="system-info-row">
+                    <span>Currency</span>
+                    <strong>LKR (Rs.)</strong>
+                </div>
+                <div class="system-info-row">
+                    <span>Storage Type</span>
+                    <strong>Browser LocalStorage</strong>
+                </div>
+                <div class="system-info-row">
+                    <span>Last Settings Update</span>
+                    <strong id="lastSettingsUpdate">Not updated yet</strong>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Notification Toast -->
+    <div class="settings-toast" id="settingsToast"
+        role="status" aria-live="polite">
+        <i class="bi bi-check-circle-fill" id="settingsToastIcon"></i>
+        <div>
+            <h4 id="settingsToastTitle">Success</h4>
+            <p id="settingsToastMessage">Settings saved successfully.</p>
+        </div>
+        <button type="button" id="closeSettingsToast"
+            aria-label="Close notification">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Shared Data -->
+    <script src="js/product-data.js"></script>
+    <script src="js/customer-data.js"></script>
+
+    <!-- Settings JavaScript -->
+    <script src="js/settings.js"></script>
+</body>
+</html>
