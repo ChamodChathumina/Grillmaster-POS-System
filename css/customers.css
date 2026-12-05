@@ -1,0 +1,177 @@
+/* Customer Statistics */
+
+.customer-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.product-stat-icon.blue {
+    background: rgba(96, 165, 250, 0.12);
+    color: #60a5fa;
+}
+
+/* Customer Table */
+
+.customers-table {
+    min-width: 850px;
+}
+.table-customer-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 200px;
+}
+.table-customer-avatar {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: rgba(132, 204, 22, 0.12);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+}
+.table-customer-info h4 {
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 5px;
+}
+.table-customer-info span {
+    color: var(--muted);
+    font-size: 11px;
+}
+.customer-total-spent {
+    color: var(--primary);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Customer Form Textarea */
+
+.product-form-group textarea {
+    width: 100%;
+    background: #202934;
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    outline: none;
+    resize: vertical;
+    min-height: 85px;
+    transition: border-color 0.3s ease;
+}
+.product-form-group textarea:focus {
+    border-color: var(--primary);
+}
+.product-form-group textarea::placeholder {
+    color: var(--muted);
+}
+
+/* Customer Profile */
+
+.customer-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 25px;
+}
+.customer-profile-avatar {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: rgba(132, 204, 22, 0.12);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+.customer-profile h3 {
+    color: white;
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+.customer-profile span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Customer Details */
+
+.customer-detail-list {
+    background: #202934;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+.customer-detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+.customer-detail-item:first-child {
+    padding-top: 0;
+}
+.customer-detail-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+.customer-detail-item span {
+    color: var(--muted);
+    font-size: 12px;
+}
+.customer-detail-item strong {
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Customer Action Buttons */
+
+.view-customer-btn {
+    background: rgba(148, 163, 184, 0.1);
+    color: #94a3b8;
+}
+.edit-customer-btn {
+    background: rgba(96, 165, 250, 0.1);
+    color: #60a5fa;
+}
+.delete-customer-btn {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+    .customer-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 576px) {
+    .customer-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    .customer-detail-item {
+        flex-direction: column;
+        gap: 6px;
+    }
+    .customer-detail-item strong {
+        text-align: left;
+    }
+}
